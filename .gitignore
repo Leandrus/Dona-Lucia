@@ -1,0 +1,20 @@
+# Archivos de configuración con credenciales reales (NUNCA subir a GitHub)
+web/config/config.php
+firmware/dona_lucia_esp8266/secrets.h
+.env
+.env.*
+
+# Documentos privados y respaldos locales
+*.pdf
+*.sql.gz
+*.bak
+
+# Logs y temporales
+*.log
+error_log
+.DS_Store
+Thumbs.db
+
+# Carpetas de editores
+.vscode/
+.idea/
