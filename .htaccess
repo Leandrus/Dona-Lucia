@@ -1,0 +1,41 @@
+# Evitar listado de directorios
+Options -Indexes
+
+# Cabeceras básicas de seguridad
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# Bloquear archivos ocultos, carpetas internas y sensibles, y enrutar la raíz hacia /web/
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Bloquear archivos/directorios ocultos (.git, .env, .gitignore, etc.)
+    RewriteRule (^|/)\. - [F,L]
+
+    # Bloquear acceso HTTP a carpetas internas o no públicas
+    RewriteRule ^(sql|firmware|config|src|cron)(/|$) - [F,L,NC]
+    RewriteRule ^web/(config|src|cron)(/|$) - [F,L,NC]
+
+    # Bloquear extensiones sensibles
+    RewriteRule \.(sql|md|log|bak|ini|sh|env|pdf)$ - [F,L,NC]
+
+    # Servir la webapp desde web/ sin mostrar /web/ en la URL
+    RewriteRule ^$ web/index.php [L]
+    RewriteCond %{REQUEST_URI} !^/web/
+    RewriteRule ^(.*)$ web/$1 [L]
+</IfModule>
+
+# Fallback de seguridad
+<FilesMatch "(^\.|config\.php$|config\.example\.php$|\.sql$|\.md$|\.log$|\.bak$|\.env$|\.pdf$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -23,16 +23,19 @@ Monitor automático de suministro eléctrico basado en un **NodeMCU ESP8266** (e
 Todo el código fuente, la estructura de la base de datos y las **plantillas** de configuración sí se guardan en GitHub.  
 Lo único que queda **fuera de Git** (protegido por `.gitignore`) son tus archivos con **contraseñas y tokens reales**:
 
-- `web/config/config.php` (tu clave MySQL, `device_api_key`, token de Telegram)
+- `.env` (si usas un `.env` global o local con variables `DONA_LUCIA_*`)
+- `web/config/config.php` (alternativa si prefieres configurar mediante archivo PHP)
 - `firmware/dona_lucia_esp8266/secrets.h` (tu clave Wi-Fi, URL de Healthchecks, `DEVICE_API_KEY`)
-- `.env`, `.env.*`, `*.pdf`, logs y respaldos locales
+- `.env.*`, `*.pdf`, logs y respaldos locales
 
-En su lugar se suben las plantillas seguras `config.example.php` y `secrets.example.h`, que no contienen datos privados. Así cualquier persona puede ver cómo funciona el proyecto sin poder entrar a tu base de datos, falsificar pings ni leer tu Wi-Fi.
+En su lugar se suben las plantillas seguras `.env.example`, `config.example.php` y `secrets.example.h`, que no contienen datos privados. Así cualquier persona puede ver cómo funciona el proyecto sin poder entrar a tu base de datos, falsificar pings ni leer tu Wi-Fi.
 
 ## Estructura del proyecto
 
 ```text
 Dona-Lucia/
+├── .htaccess                      (enruta la raíz hacia /web/ y bloquea carpetas internas)
+├── .env.example                   (plantilla de variables DONA_LUCIA_* para .env global)
 ├── .gitignore
 ├── README.md
 ├── sql/
@@ -65,13 +68,16 @@ Dona-Lucia/
 ## Despliegue de la Webapp (Hosting PHP + MySQL)
 
 1. Crea una base de datos MySQL/MariaDB y su usuario en tu panel de hosting.
-2. Importa [`sql/schema.sql`](sql/schema.sql) en esa base de datos (vía phpMyAdmin o CLI).
-3. Sube el contenido de la carpeta `web/` a la raíz pública de tu subdominio (por ejemplo `public_html/`).
-4. En el servidor, copia `config/config.example.php` a `config/config.php` y completa:
-   - Credenciales de MySQL (`db.host`, `db.name`, `db.user`, `db.pass`).
-   - `security.device_api_key`: una clave larga aleatoria (mín. 48 caracteres).
-   - `app.timezone`: tu zona horaria (por defecto `America/Caracas`).
-   - `telegram`: opcional (`enabled => true`, `bot_token`, `chat_id`).
+2. Importa [`sql/schema.sql`](sql/schema.sql) **una sola vez** en esa base de datos (vía phpMyAdmin o CLI). Usa `CREATE TABLE IF NOT EXISTS`, por lo que no se duplica si algún día se vuelve a correr.
+3. Conecta el repositorio de GitHub a la raíz de tu subdominio (por ejemplo `subdomain_donalucia/`) **o** sube el contenido de `web/` si despliegas manualmente.
+   - Si despliegas el repositorio completo desde GitHub, el archivo [`.htaccess`](.htaccess) de la raíz se encarga automáticamente de servir `web/` en `https://tu-subdominio.com/` (sin mostrar `/web/` en la URL) y de bloquear el acceso HTTP a `sql/`, `firmware/`, `web/config/`, `web/src/`, `web/cron/` y archivos ocultos.
+4. Configura tus credenciales usando **una** de estas dos opciones (ninguna se sobrescribe al sincronizar GitHub):
+   - **Opción A (recomendada con `.env` global)**: añade las variables con prefijo `DONA_LUCIA_` de [`.env.example`](.env.example) a tu archivo `.env` global (la app lo busca automáticamente en la raíz del proyecto y hasta 4 carpetas padre, por ejemplo `domains/leandrus.net/.env` o `/home/usuario/.env`):
+     - `DONA_LUCIA_DB_HOST`, `DONA_LUCIA_DB_PORT`, `DONA_LUCIA_DB_NAME`, `DONA_LUCIA_DB_USER`, `DONA_LUCIA_DB_PASS`
+     - `DONA_LUCIA_DEVICE_API_KEY` (clave larga aleatoria)
+     - `DONA_LUCIA_SITE_NAME`, `DONA_LUCIA_TIMEZONE`
+     - `DONA_LUCIA_TELEGRAM_ENABLED`, `DONA_LUCIA_TELEGRAM_BOT_TOKEN`, `DONA_LUCIA_TELEGRAM_CHAT_ID` (opcional)
+   - **Opción B (`config.php`)**: copia `web/config/config.example.php` a `web/config/config.php` y completa tus credenciales allí.
 5. Configura un **Cron Job** cada minuto ejecutando por CLI:
    ```bash
    php /ruta/completa/a/tu/web/cron/watchdog.php
