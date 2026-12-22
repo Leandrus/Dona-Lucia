@@ -15,6 +15,7 @@ error_log
 .DS_Store
 Thumbs.db
 
-# Carpetas de editores
+# Carpetas de editores y compilación
 .vscode/
 .idea/
+.pio/
