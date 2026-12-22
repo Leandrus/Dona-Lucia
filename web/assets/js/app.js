@@ -4,6 +4,7 @@
   var API_URL = "api/public.php";
   var REFRESH_MS = 30000;
   var lastData = null;
+  var deferredInstallPrompt = null;
 
   function formatDuration(sec) {
     if (sec === null || sec === undefined || isNaN(sec)) {
@@ -59,24 +60,25 @@
     var canvas = document.getElementById(canvasId);
     if (!canvas) return;
     var parent = canvas.parentElement;
-    var width = parent ? parent.clientWidth : 400;
-    var height = parent ? parent.clientHeight : 220;
-    var dpr = window.devicePixelRatio || 1;
+    var rect = parent ? parent.getBoundingClientRect() : { width: 320, height: 200 };
+    var width = Math.max(120, Math.floor(rect.width));
+    var height = Math.max(120, Math.floor(rect.height));
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
 
+    // No fijamos style.width/style.height inline: el CSS width:100%/height:100% manda
     canvas.width = Math.max(1, Math.floor(width * dpr));
     canvas.height = Math.max(1, Math.floor(height * dpr));
-    canvas.style.width = width + "px";
-    canvas.style.height = height + "px";
 
     var ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    var padLeft = 36;
-    var padRight = 10;
-    var padTop = 16;
-    var padBottom = 30;
+    var isCompact = width < 360;
+    var padLeft = isCompact ? 30 : 36;
+    var padRight = 8;
+    var padTop = 14;
+    var padBottom = isCompact ? 26 : 30;
     var chartW = Math.max(10, width - padLeft - padRight);
     var chartH = Math.max(10, height - padTop - padBottom);
 
@@ -88,15 +90,15 @@
       maxVal = 1;
     }
 
-    // Líneas guía horizontales
+    var fontSize = isCompact ? 10 : 11;
     ctx.strokeStyle = "#262c38";
     ctx.lineWidth = 1;
-    ctx.font = "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+    ctx.font = fontSize + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillStyle = "#98a2b3";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
 
-    var ticks = 4;
+    var ticks = isCompact ? 3 : 4;
     for (var t = 0; t <= ticks; t++) {
       var y = padTop + chartH - (chartH * t) / ticks;
       ctx.beginPath();
@@ -111,12 +113,11 @@
       ctx.fillText(tickLabel, padLeft - 6, y);
     }
 
-    // Barras
     var count = Math.max(1, values.length);
     var slotW = chartW / count;
     var barW = Math.max(3, Math.min(24, slotW * 0.66));
     var color = (options && options.color) || "#38bdf8";
-    var labelStep = (options && options.labelStep) || 1;
+    var labelStep = (options && (isCompact && options.compactLabelStep ? options.compactLabelStep : options.labelStep)) || 1;
 
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
@@ -144,22 +145,28 @@
         ctx.fillRect(x, padTop + chartH - 2, barW, 2);
       }
 
-      if (j % labelStep === 0 || j === values.length - 1) {
+      if (j % labelStep === 0 || (j === values.length - 1 && (j % labelStep) > Math.floor(labelStep / 2))) {
         ctx.fillStyle = "#98a2b3";
         ctx.fillText(labels[j], padLeft + j * slotW + slotW / 2, padTop + chartH + 8);
       }
     }
 
-    // Mensaje sutil cuando no hay datos todavía
     var sum = 0;
     for (var k = 0; k < values.length; k++) sum += values[k];
     if (sum === 0) {
       ctx.fillStyle = "rgba(152, 162, 179, 0.85)";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-      ctx.fillText("Sin apagones registrados en este periodo", padLeft + chartW / 2, padTop + chartH / 2);
+      ctx.font = (isCompact ? 11 : 12) + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("Sin apagones registrados", padLeft + chartW / 2, padTop + chartH / 2);
     }
+  }
+
+  function makeCell(label, text) {
+    var td = document.createElement("td");
+    td.setAttribute("data-label", label);
+    td.textContent = text;
+    return td;
   }
 
   function renderEvents(events, tz) {
@@ -183,34 +190,28 @@
       var tr = document.createElement("tr");
 
       var tdType = document.createElement("td");
+      tdType.setAttribute("data-label", "Tipo");
+      var typeWrap = document.createElement("span");
+      typeWrap.className = "type-cell-wrap";
+
       var badge = document.createElement("span");
       badge.className = "badge " + (ev.kind === "micro_outage" ? "pill-micro" : "pill-outage");
       badge.textContent = ev.kind === "micro_outage" ? "Microcorte" : "Apagón";
-      tdType.appendChild(badge);
+      typeWrap.appendChild(badge);
+
       if (ev.active) {
         var activeBadge = document.createElement("span");
         activeBadge.className = "badge pill-active";
         activeBadge.textContent = "En curso";
-        tdType.appendChild(activeBadge);
+        typeWrap.appendChild(activeBadge);
       }
-
-      var tdStart = document.createElement("td");
-      tdStart.textContent = formatDateTime(ev.started_at, tz);
-
-      var tdEnd = document.createElement("td");
-      tdEnd.textContent = ev.active ? "En curso…" : formatDateTime(ev.ended_at, tz);
-
-      var tdDur = document.createElement("td");
-      tdDur.textContent = ev.duration_label || formatDuration(ev.duration_sec);
-
-      var tdBounces = document.createElement("td");
-      tdBounces.textContent = String(ev.boot_count || 1);
+      tdType.appendChild(typeWrap);
 
       tr.appendChild(tdType);
-      tr.appendChild(tdStart);
-      tr.appendChild(tdEnd);
-      tr.appendChild(tdDur);
-      tr.appendChild(tdBounces);
+      tr.appendChild(makeCell("Inicio", formatDateTime(ev.started_at, tz)));
+      tr.appendChild(makeCell("Fin", ev.active ? "En curso…" : formatDateTime(ev.ended_at, tz)));
+      tr.appendChild(makeCell("Duración", ev.duration_label || formatDuration(ev.duration_sec)));
+      tr.appendChild(makeCell("Rebotes", String(ev.boot_count || 1)));
       tbody.appendChild(tr);
     }
   }
@@ -224,6 +225,7 @@
     renderBars("chart-by-hour", hourLabels, byHour, {
       color: "#ef4444",
       labelStep: 3,
+      compactLabelStep: 4,
       decimals: false
     });
 
@@ -237,6 +239,7 @@
     renderBars("chart-daily", dailyLabels, dailyValues, {
       color: "#38bdf8",
       labelStep: 2,
+      compactLabelStep: 3,
       decimals: true
     });
   }
@@ -325,15 +328,112 @@
       });
   }
 
+  // ---- Redimensionado fluido de gráficos ----
   var resizeTimer = null;
-  window.addEventListener("resize", function () {
+  function scheduleChartRedraw() {
     if (!lastData) return;
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       renderCharts(lastData);
-    }, 120);
-  });
+    }, 80);
+  }
 
+  if (typeof ResizeObserver === "function") {
+    var ro = new ResizeObserver(scheduleChartRedraw);
+    var wraps = document.querySelectorAll(".canvas-wrap");
+    for (var w = 0; w < wraps.length; w++) {
+      ro.observe(wraps[w]);
+    }
+  } else {
+    window.addEventListener("resize", scheduleChartRedraw);
+    window.addEventListener("orientationchange", scheduleChartRedraw);
+  }
+
+  // ---- PWA: Service Worker e instalación ----
+  function isStandaloneMode() {
+    return (
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isIosSafari() {
+    var ua = window.navigator.userAgent || "";
+    var isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+    var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    return isIos && isSafari;
+  }
+
+  function setupPwa() {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {
+          // Registro silencioso: no interrumpir el panel si el navegador lo restringe
+        });
+      });
+    }
+
+    var installBtn = document.getElementById("install-app-btn");
+    var iosHint = document.getElementById("ios-install-hint");
+    var iosHintClose = document.getElementById("ios-hint-close");
+
+    if (iosHintClose && iosHint) {
+      iosHintClose.addEventListener("click", function () {
+        iosHint.classList.add("hidden");
+      });
+    }
+
+    if (!installBtn || isStandaloneMode()) {
+      return;
+    }
+
+    if (isIosSafari()) {
+      installBtn.classList.remove("hidden");
+      installBtn.addEventListener("click", function () {
+        if (iosHint) {
+          iosHint.classList.toggle("hidden");
+        }
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installBtn.classList.remove("hidden");
+    });
+
+    installBtn.addEventListener("click", function () {
+      if (!deferredInstallPrompt) {
+        return;
+      }
+      var promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      promptEvent.prompt();
+      promptEvent.userChoice.then(function () {
+        installBtn.classList.add("hidden");
+      }).catch(function () {
+        // Ignorar si el usuario cancela
+      });
+    });
+
+    window.addEventListener("appinstalled", function () {
+      deferredInstallPrompt = null;
+      installBtn.classList.add("hidden");
+      if (iosHint) {
+        iosHint.classList.add("hidden");
+      }
+    });
+  }
+
+  // Recargar rápido al volver a abrir la app o recuperar conexión
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") {
+      loadData();
+    }
+  });
+  window.addEventListener("online", loadData);
+
+  setupPwa();
   loadData();
   setInterval(loadData, REFRESH_MS);
 })();

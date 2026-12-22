@@ -15,22 +15,36 @@ $safeSiteName = htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title><?= $safeSiteName ?> — Monitor de suministro eléctrico</title>
   <meta name="description" content="Estado en tiempo real e historial público de cortes de electricidad registrado automáticamente por Doña Lucía.">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="<?= $safeSiteName ?>">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <div class="container">
     <header class="topbar">
-      <div>
+      <div class="brand">
         <h1><?= $safeSiteName ?></h1>
         <p class="subtitle">Monitor automático de suministro eléctrico · Vista pública de solo lectura</p>
       </div>
       <div class="meta-right">
+        <button type="button" id="install-app-btn" class="btn btn-install hidden">Instalar app</button>
         <span id="last-updated" class="muted">Actualizando…</span>
       </div>
     </header>
+
+    <div id="ios-install-hint" class="banner banner-info hidden" role="status">
+      En iPhone/iPad toca <strong>Compartir</strong> y luego <strong>Añadir a pantalla de inicio</strong> para instalar <?= $safeSiteName ?> como app.
+      <button type="button" id="ios-hint-close" class="hint-close" aria-label="Cerrar aviso">×</button>
+    </div>
 
     <div id="error-banner" class="banner banner-error hidden" role="alert"></div>
 

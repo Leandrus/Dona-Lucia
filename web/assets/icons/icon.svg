@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Doña Lucía">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171d29"/>
+      <stop offset="100%" stop-color="#0f1115"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="55%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#2a3446" stroke-width="8"/>
+  <circle cx="256" cy="256" r="168" fill="#22c55e" fill-opacity="0.09"/>
+  <path d="M294 92 L152 282 H248 L216 420 L360 226 H262 Z" fill="url(#boltGrad)" stroke="#0f1115" stroke-width="10" stroke-linejoin="round"/>
+</svg>
