@@ -150,6 +150,15 @@ $safeSiteName = htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');
 
     <footer class="footer">
       <p>Datos recopilados automáticamente mediante NodeMCU ESP8266. Este panel es únicamente de consulta pública.</p>
+      <details class="name-origin">
+        <summary>¿Por qué <?= $safeSiteName ?>?</summary>
+        <p>
+          El nombre nació como un guiño simpático a la electricidad, y resulta ser literal:
+          <strong>Lucía</strong> proviene del latín <em>lux, lucis</em> («luz») y significa
+          «la que lleva la luz» o «nacida con las primeras luces del día».
+          <a href="https://es.wikipedia.org/wiki/Luc%C3%ADa" target="_blank" rel="noopener noreferrer">Ver en Wikipedia</a>
+        </p>
+      </details>
     </footer>
   </div>
 

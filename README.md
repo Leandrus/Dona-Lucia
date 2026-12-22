@@ -2,7 +2,7 @@
 
 Monitor automático de suministro eléctrico basado en un **NodeMCU ESP8266** (enchufado a la red eléctrica **sin** UPS, mientras el router Wi-Fi sí cuenta con mini UPS) y una **webapp pública de solo lectura** en PHP + MySQL/MariaDB.
 
-> El nombre del directorio evita la `ñ` por compatibilidad con rutas y herramientas, pero el proyecto es **Doña Lucía** (referencia humorística a *Lucía = luz = electricidad*).
+> El nombre del directorio evita la `ñ` por compatibilidad con rutas y herramientas, pero el proyecto es **Doña Lucía**. Nació como un guiño simpático a la electricidad (*Lucía = luz*) y, por coincidencia etimológica, es literal: [Lucía](https://es.wikipedia.org/wiki/Luc%C3%ADa) proviene del latín *lux, lucis* («luz») y significa *«la que lleva la luz»* o *«nacida con las primeras luces del día»*.
 
 ## Arquitectura
 
