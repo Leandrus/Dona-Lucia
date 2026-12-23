@@ -20,7 +20,8 @@
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100%;
@@ -38,10 +39,7 @@ html, body {
   max-width: 1120px;
   margin: 0 auto;
   padding:
-    max(20px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
-    max(36px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+    max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
 }
 
 .topbar {
@@ -53,7 +51,7 @@ html, body {
   margin-bottom: 20px;
 }
 
-.topbar > * {
+.topbar>* {
   min-width: 0;
 }
 
@@ -144,9 +142,9 @@ html, body {
   margin-bottom: 16px;
 }
 
-.hero-grid > *,
-.kpi-grid > *,
-.charts-grid > * {
+.hero-grid>*,
+.kpi-grid>*,
+.charts-grid>* {
   min-width: 0;
 }
 
@@ -176,10 +174,12 @@ html, body {
 .status-card[data-status="online"] {
   border-color: rgba(34, 197, 94, 0.45);
 }
+
 .status-card[data-status="online"] .status-dot {
   background: var(--online);
   box-shadow: 0 0 0 5px var(--online-soft);
 }
+
 .status-card[data-status="online"] .status-title {
   color: #86efac;
 }
@@ -187,10 +187,12 @@ html, body {
 .status-card[data-status="offline"] {
   border-color: rgba(239, 68, 68, 0.5);
 }
+
 .status-card[data-status="offline"] .status-dot {
   background: var(--offline);
   box-shadow: 0 0 0 5px var(--offline-soft);
 }
+
 .status-card[data-status="offline"] .status-title {
   color: #fca5a5;
 }
@@ -258,16 +260,19 @@ html, body {
   color: #86efac;
   border-color: rgba(34, 197, 94, 0.35);
 }
+
 .risk-card[data-risk="medium"] .badge {
   background: var(--warn-soft);
   color: #fcd34d;
   border-color: rgba(245, 158, 11, 0.35);
 }
+
 .risk-card[data-risk="high"] .badge {
   background: var(--offline-soft);
   color: #fca5a5;
   border-color: rgba(239, 68, 68, 0.35);
 }
+
 .risk-card[data-risk="collecting"] .badge {
   background: var(--info-soft);
   color: #7dd3fc;
@@ -400,7 +405,8 @@ table {
   font-size: 0.9rem;
 }
 
-th, td {
+th,
+td {
   padding: 11px 12px;
   text-align: left;
   border-bottom: 1px solid var(--border);
@@ -531,6 +537,7 @@ tbody tr:last-child td {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .hero-grid,
   .charts-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -540,10 +547,7 @@ tbody tr:last-child td {
 @media (max-width: 640px) {
   .container {
     padding:
-      max(14px, env(safe-area-inset-top))
-      max(12px, env(safe-area-inset-right))
-      max(28px, env(safe-area-inset-bottom))
-      max(12px, env(safe-area-inset-left));
+      max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
 
   .card {

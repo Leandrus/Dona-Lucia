@@ -33,7 +33,7 @@ $safeSiteName = htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');
     <header class="topbar">
       <div class="brand">
         <h1><?= $safeSiteName ?></h1>
-        <p class="subtitle">Monitor automático de suministro eléctrico · Vista pública de solo lectura</p>
+        <p class="subtitle">Monitor automático de suministro eléctrico.</p>
       </div>
       <div class="meta-right">
         <button type="button" id="install-app-btn" class="btn btn-install hidden">Instalar app</button>
