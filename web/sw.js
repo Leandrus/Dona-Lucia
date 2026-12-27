@@ -1,7 +1,7 @@
 "use strict";
 
-var SHELL_CACHE = "dona-lucia-shell-v3";
-var API_CACHE = "dona-lucia-api-v3";
+var SHELL_CACHE = "dona-lucia-shell-v4";
+var API_CACHE = "dona-lucia-api-v4";
 var SHELL_ASSETS = [
   "/",
   "/assets/css/style.css",
@@ -86,9 +86,9 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // App shell y navegación: Network-First para reflejar actualizaciones rápido
+  // App shell y navegación: Network-First revalidando caché HTTP (evita JS/CSS viejos)
   event.respondWith(
-    fetch(req).then(function (response) {
+    fetch(req, { cache: "no-cache" }).then(function (response) {
       if (response && response.ok) {
         var copy = response.clone();
         caches.open(SHELL_CACHE).then(function (cache) {

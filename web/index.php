@@ -10,6 +10,9 @@ if (is_file($configPath)) {
     }
 }
 $safeSiteName = htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');
+$cssVer = (string) (@filemtime(__DIR__ . '/assets/css/style.css') ?: '1');
+$jsVer = (string) (@filemtime(__DIR__ . '/assets/js/app.js') ?: '1');
+header('Cache-Control: no-cache, no-store, must-revalidate');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -26,7 +29,7 @@ $safeSiteName = htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=<?= $cssVer ?>">
 </head>
 <body>
   <div class="container">
@@ -163,6 +166,6 @@ $safeSiteName = htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');
     </footer>
   </div>
 
-  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/app.js?v=<?= $jsVer ?>" defer></script>
 </body>
 </html>
