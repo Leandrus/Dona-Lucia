@@ -106,48 +106,17 @@ Dona-Lucia/
 - **1 destello corto**: ping y reporte enviados correctamente.
 - **3 destellos rápidos**: fallo temporal en Healthchecks o en la webapp (se reintenta en el próximo ciclo y los eventos fallidos se guardan en cola corta en RAM).
 
-## Notificaciones móviles gratuitas («Se fue Doña Lucía» / «Regresó Doña Lucía»)
+## Notificaciones móviles («Se fue Doña Lucía» / «Regresó Doña Lucía»)
 
-Las 3 opciones incluidas son **100% gratuitas**:
-
-### Opción 1: Telegram con 2 canales (tonos MP3 de voz en Android)
-1. Crea un bot con `@BotFather` y copia su `bot_token`.
-2. Crea **2 canales** en Telegram y agrega tu bot como administrador en ambos:
-   - Canal de cortes → *«Se fue Doña Lucía»*
-   - Canal de regreso → *«Regresó Doña Lucía»*
-3. En Telegram (Android), abre cada canal → **Notificaciones → Personalizar → Sonido → Subir sonido** y carga tus 2 audios MP3 de voz.
-4. Añade estas variables a tu `.env`:
-   ```env
-   DONA_LUCIA_TELEGRAM_ENABLED=true
-   DONA_LUCIA_TELEGRAM_BOT_TOKEN=tu_bot_token
-   DONA_LUCIA_TELEGRAM_CHAT_ID=-100...
-   DONA_LUCIA_TELEGRAM_CHAT_ID_DOWN=-100...
-   DONA_LUCIA_TELEGRAM_CHAT_ID_UP=-100...
-   # Opcional: si lo pones, aparece el botón "Canal Telegram" en la web
-   DONA_LUCIA_TELEGRAM_PUBLIC_URL=https://t.me/tu_canal
-   ```
-
-### Opción 2: `ntfy.sh` con 2 tópicos (open-source, tonos MP3 en Android)
-1. Instala **ntfy** en tu Android (Play Store / F-Droid, gratis y sin cuenta obligatoria).
-2. Elige 2 nombres de tópico difíciles de adivinar (ej. `donalucia-corte-x9k2` y `donalucia-luz-x9k2`) y suscríbete a ambos en la app.
-3. En Android, mantén presionada la app **ntfy → Notificaciones** (o dentro de la configuración de cada tópico) y asigna un tono MP3 distinto a cada uno: *«Se fue Doña Lucía»* y *«Regresó Doña Lucía»*.
-4. Añade estas variables a tu `.env`:
-   ```env
-   DONA_LUCIA_NTFY_ENABLED=true
-   DONA_LUCIA_NTFY_SERVER=https://ntfy.sh
-   DONA_LUCIA_NTFY_TOPIC_DOWN=donalucia-corte-x9k2
-   DONA_LUCIA_NTFY_TOPIC_UP=donalucia-luz-x9k2
-   ```
-
-### Opción 3: Web Push público desde la PWA (sin instalar apps externas)
-Permite que cualquier visitante pulse **Activar alertas** en la web/PWA y reciba notificaciones nativas (con el tono estándar del navegador/móvil):
+Notificaciones estándar de Android / navegadores **100% gratuitas** directo desde la PWA, con el icono de Doña Lucía y sin instalar apps externas (disponibles para ti y cualquier visitante):
 
 1. Importa [`sql/migration_002_push.sql`](sql/migration_002_push.sql) en tu base de datos MySQL (una sola vez).
-2. Genera tu par de claves VAPID por CLI:
+2. Genera tus claves VAPID por CLI:
    ```bash
    php web/cron/generate-vapid.php
    ```
-3. Copia las 4 líneas `DONA_LUCIA_WEBPUSH_*` / `DONA_LUCIA_VAPID_*` a tu `.env` (no se suben a GitHub).
+3. Pega las 4 líneas (`DONA_LUCIA_WEBPUSH_ENABLED`, `DONA_LUCIA_VAPID_SUBJECT`, `DONA_LUCIA_VAPID_PUBLIC_KEY`, `DONA_LUCIA_VAPID_PRIVATE_KEY`) en tu `.env` global del hosting (no se suben a GitHub).
+4. Abre `https://donalucia.leandrus.net/` en tu teléfono y pulsa **Activar alertas**.
 
 ### Probar las notificaciones sin desconectar el ESP8266
 ```bash

@@ -429,7 +429,7 @@
     });
   }
 
-  // ---- Notificaciones públicas: Telegram + Web Push (PWA) ----
+  // ---- Notificaciones públicas: Web Push (PWA) ----
   function urlBase64ToUint8Array(base64String) {
     var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
     var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
@@ -462,16 +462,6 @@
   }
 
   function configureNotificationControls(notif) {
-    var tgLink = document.getElementById("telegram-channel-link");
-    if (tgLink) {
-      if (notif.telegram_public_url) {
-        tgLink.href = notif.telegram_public_url;
-        tgLink.classList.remove("hidden");
-      } else {
-        tgLink.classList.add("hidden");
-      }
-    }
-
     var pushBtn = document.getElementById("push-toggle-btn");
     if (!pushBtn) return;
 

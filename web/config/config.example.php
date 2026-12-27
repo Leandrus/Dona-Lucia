@@ -58,23 +58,10 @@ return [
     ],
 
     'telegram' => [
-        // 100% gratis. Usa chat_id_down y chat_id_up para asignar audios MP3 distintos en Android.
+        // Opcional: alertas básicas por Telegram.
         'enabled' => false,
         'bot_token' => '',
         'chat_id' => '',
-        'chat_id_down' => '',
-        'chat_id_up' => '',
-        // Opcional: enlace público https://t.me/... para mostrar el botón "Canal Telegram".
-        'public_url' => '',
-    ],
-
-    'ntfy' => [
-        // 100% gratis y open-source. Dos tópicos permiten audios MP3 distintos por evento en Android.
-        'enabled' => false,
-        'server' => 'https://ntfy.sh',
-        'topic_down' => '',
-        'topic_up' => '',
-        'token' => '',
     ],
 
     'webpush' => [

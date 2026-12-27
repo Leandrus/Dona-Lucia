@@ -77,7 +77,6 @@ try {
                 ]);
                 $anyDelivered = (
                     $notifyResults['telegram'] === true ||
-                    $notifyResults['ntfy'] === true ||
                     (is_array($notifyResults['webpush']) && ($notifyResults['webpush']['sent'] ?? 0) > 0)
                 );
                 if ($anyDelivered) {

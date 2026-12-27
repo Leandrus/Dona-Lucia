@@ -1,6 +1,5 @@
--- Migración 002: tabla de suscripciones Web Push (PWA público)
--- Solo es necesaria si activas DONA_LUCIA_WEBPUSH_ENABLED=true.
--- Telegram y ntfy funcionan sin ejecutar esta migración.
+-- Migración 002: tabla de suscripciones Web Push (notificaciones PWA públicas)
+-- Ejecutar una sola vez en phpMyAdmin si activas DONA_LUCIA_WEBPUSH_ENABLED=true.
 
 CREATE TABLE IF NOT EXISTS `push_subscriptions` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

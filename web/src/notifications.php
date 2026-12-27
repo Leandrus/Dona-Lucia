@@ -2,10 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Despachador unificado de notificaciones 100% gratuitas de Doña Lucía:
- *   - Telegram con 1 o 2 canales (permite tonos MP3 personalizados en Android)
- *   - ntfy (https://ntfy.sh) con 2 tópicos (permite tonos MP3 personalizados en Android)
- *   - Web Push público para visitantes de la PWA (sin instalar apps externas)
+ * Despachador de notificaciones de Doña Lucía:
+ *   - Web Push estándar para Android / navegadores / PWA (principal, público y gratuito)
+ *   - Telegram básico (opcional)
  */
 
 function notify_power_event(PDO $pdo, array $config, string $event, array $details): array
@@ -32,10 +31,6 @@ function notify_power_event(PDO $pdo, array $config, string $event, array $detai
             htmlspecialchars($localTime, ENT_QUOTES, 'UTF-8'),
             htmlspecialchars($elapsedLabel, ENT_QUOTES, 'UTF-8')
         );
-        $tgChatOverride = (string) ($config['telegram']['chat_id_down'] ?? '');
-        $ntfyTopic = (string) ($config['ntfy']['topic_down'] ?? '');
-        $ntfyPriority = 4;
-        $ntfyTags = 'zap';
     } else {
         $title = 'Regresó Doña Lucía';
         $kindText = (string) ($details['kind_label'] ?? 'Apagón');
@@ -51,41 +46,14 @@ function notify_power_event(PDO $pdo, array $config, string $event, array $detai
             htmlspecialchars($durationLabel, ENT_QUOTES, 'UTF-8'),
             htmlspecialchars($localTime, ENT_QUOTES, 'UTF-8')
         );
-        $tgChatOverride = (string) ($config['telegram']['chat_id_up'] ?? '');
-        $ntfyTopic = (string) ($config['ntfy']['topic_up'] ?? '');
-        $ntfyPriority = 3;
-        $ntfyTags = 'bulb';
     }
 
     $results = [
-        'telegram' => null,
-        'ntfy' => null,
         'webpush' => null,
+        'telegram' => null,
     ];
 
-    // 1. Telegram (1 o 2 canales gratuitos)
-    if (!empty($config['telegram']['enabled'])) {
-        try {
-            $ok = telegram_send($config, $tgMessage, $tgChatOverride);
-            $results['telegram'] = $ok;
-            alert_log_insert($pdo, $isDown ? 'down' : 'up', $windowSuffix, $tgMessage, $ok);
-        } catch (Throwable) {
-            $results['telegram'] = false;
-        }
-    }
-
-    // 2. ntfy (gratuito, open-source, 2 tópicos con tonos personalizados en Android)
-    if (!empty($config['ntfy']['enabled']) && trim($ntfyTopic) !== '') {
-        try {
-            $ok = ntfy_send($config, $ntfyTopic, $title, $plainBody, $ntfyPriority, $ntfyTags);
-            $results['ntfy'] = $ok;
-            alert_log_insert($pdo, $isDown ? 'down' : 'up', 'ntfy:' . $windowSuffix, $title . ' — ' . $plainBody, $ok);
-        } catch (Throwable) {
-            $results['ntfy'] = false;
-        }
-    }
-
-    // 3. Web Push público (visitantes PWA)
+    // 1. Web Push estándar (Android / PWA, gratuito y público)
     if (webpush_is_configured($config)) {
         try {
             $wpPayload = [
@@ -110,6 +78,17 @@ function notify_power_event(PDO $pdo, array $config, string $event, array $detai
             alert_log_insert($pdo, $isDown ? 'down' : 'up', 'webpush:' . $windowSuffix, $logMsg, $delivered);
         } catch (Throwable) {
             $results['webpush'] = ['sent' => 0, 'failed' => 1, 'pruned' => 0];
+        }
+    }
+
+    // 2. Telegram básico (opcional)
+    if (!empty($config['telegram']['enabled'])) {
+        try {
+            $ok = telegram_send($config, $tgMessage);
+            $results['telegram'] = $ok;
+            alert_log_insert($pdo, $isDown ? 'down' : 'up', $windowSuffix, $tgMessage, $ok);
+        } catch (Throwable) {
+            $results['telegram'] = false;
         }
     }
 

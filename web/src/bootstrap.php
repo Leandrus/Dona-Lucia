@@ -222,16 +222,6 @@ $config = [
         'enabled' => false,
         'bot_token' => '',
         'chat_id' => '',
-        'chat_id_down' => '',
-        'chat_id_up' => '',
-        'public_url' => '',
-    ],
-    'ntfy' => [
-        'enabled' => false,
-        'server' => 'https://ntfy.sh',
-        'topic_down' => '',
-        'topic_up' => '',
-        'token' => '',
     ],
     'webpush' => [
         'enabled' => false,
@@ -271,13 +261,6 @@ if (!empty($envVars)) {
         'DONA_LUCIA_TIMEZONE' => ['app', 'timezone'],
         'DONA_LUCIA_TELEGRAM_BOT_TOKEN' => ['telegram', 'bot_token'],
         'DONA_LUCIA_TELEGRAM_CHAT_ID' => ['telegram', 'chat_id'],
-        'DONA_LUCIA_TELEGRAM_CHAT_ID_DOWN' => ['telegram', 'chat_id_down'],
-        'DONA_LUCIA_TELEGRAM_CHAT_ID_UP' => ['telegram', 'chat_id_up'],
-        'DONA_LUCIA_TELEGRAM_PUBLIC_URL' => ['telegram', 'public_url'],
-        'DONA_LUCIA_NTFY_SERVER' => ['ntfy', 'server'],
-        'DONA_LUCIA_NTFY_TOPIC_DOWN' => ['ntfy', 'topic_down'],
-        'DONA_LUCIA_NTFY_TOPIC_UP' => ['ntfy', 'topic_up'],
-        'DONA_LUCIA_NTFY_TOKEN' => ['ntfy', 'token'],
         'DONA_LUCIA_VAPID_SUBJECT' => ['webpush', 'subject'],
         'DONA_LUCIA_VAPID_PUBLIC_KEY' => ['webpush', 'public_key'],
         'DONA_LUCIA_VAPID_PRIVATE_KEY' => ['webpush', 'private_key'],
@@ -307,7 +290,6 @@ if (!empty($envVars)) {
 
     $envBoolMap = [
         'DONA_LUCIA_TELEGRAM_ENABLED' => ['telegram', 'enabled'],
-        'DONA_LUCIA_NTFY_ENABLED' => ['ntfy', 'enabled'],
         'DONA_LUCIA_WEBPUSH_ENABLED' => ['webpush', 'enabled'],
     ];
     foreach ($envBoolMap as $envKey => [$section, $field]) {
@@ -370,7 +352,6 @@ date_default_timezone_set('UTC');
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/telegram.php';
-require_once __DIR__ . '/ntfy.php';
 require_once __DIR__ . '/webpush.php';
 require_once __DIR__ . '/notifications.php';
 require_once __DIR__ . '/analytics.php';

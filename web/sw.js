@@ -1,7 +1,7 @@
 "use strict";
 
-var SHELL_CACHE = "dona-lucia-shell-v2";
-var API_CACHE = "dona-lucia-api-v2";
+var SHELL_CACHE = "dona-lucia-shell-v3";
+var API_CACHE = "dona-lucia-api-v3";
 var SHELL_ASSETS = [
   "/",
   "/assets/css/style.css",
