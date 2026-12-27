@@ -429,7 +429,7 @@
     });
   }
 
-  // ---- Notificaciones públicas: Pushover (voz) + Web Push (PWA) ----
+  // ---- Notificaciones públicas: Telegram + Web Push (PWA) ----
   function urlBase64ToUint8Array(base64String) {
     var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
     var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
@@ -462,13 +462,13 @@
   }
 
   function configureNotificationControls(notif) {
-    var poLink = document.getElementById("pushover-subscribe-link");
-    if (poLink) {
-      if (notif.pushover_subscribe_url) {
-        poLink.href = notif.pushover_subscribe_url;
-        poLink.classList.remove("hidden");
+    var tgLink = document.getElementById("telegram-channel-link");
+    if (tgLink) {
+      if (notif.telegram_public_url) {
+        tgLink.href = notif.telegram_public_url;
+        tgLink.classList.remove("hidden");
       } else {
-        poLink.classList.add("hidden");
+        tgLink.classList.add("hidden");
       }
     }
 

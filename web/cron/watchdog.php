@@ -76,8 +76,8 @@ try {
                     'elapsed_label' => format_duration($elapsed),
                 ]);
                 $anyDelivered = (
-                    $notifyResults['pushover'] === true ||
                     $notifyResults['telegram'] === true ||
+                    $notifyResults['ntfy'] === true ||
                     (is_array($notifyResults['webpush']) && ($notifyResults['webpush']['sent'] ?? 0) > 0)
                 );
                 if ($anyDelivered) {

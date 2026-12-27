@@ -106,32 +106,40 @@ Dona-Lucia/
 - **1 destello corto**: ping y reporte enviados correctamente.
 - **3 destellos rápidos**: fallo temporal en Healthchecks o en la webapp (se reintenta en el próximo ciclo y los eventos fallidos se guardan en cola corta en RAM).
 
-## Notificaciones móviles («Se fue Doña Lucía» / «Regresó Doña Lucía»)
+## Notificaciones móviles gratuitas («Se fue Doña Lucía» / «Regresó Doña Lucía»)
 
-### Opción 1: Pushover con sonidos de voz personalizados (Android / iOS)
-Ideal para escuchar exactamente **«Se fue Doña Lucía»** y **«Regresó Doña Lucía»** incluso con el teléfono bloqueado:
+Las 3 opciones incluidas son **100% gratuitas**:
 
-1. Instala **Pushover** en tu teléfono y crea tu cuenta (puedes subir sonidos personalizados desde la web de Pushover).
-2. En **pushover.net → Your Custom Sounds**, sube tus 2 audios cortos (MP3/WAV) con estos nombres exactos:
-   - `se_fue_dona_lucia` → voz diciendo *«Se fue Doña Lucía»*
-   - `regreso_dona_lucia` → voz diciendo *«Regresó Doña Lucía»*
-3. En **pushover.net → Create an Application/API Token**, crea una app (ej. `Doña Lucía`) y copia su **API Token**.
-4. Para recibirlas solo tú, usa tu **User Key**.  
-   Para que **otros visitantes también se suscriban con Pushover**, crea un **Delivery Group**, añade tu dispositivo, copia la **Group Key** y el **Subscription URL** público (si lo defines en `.env`, aparecerá un botón **Alertas con voz** en la webapp).
-5. Añade estas variables a tu `.env`:
+### Opción 1: Telegram con 2 canales (tonos MP3 de voz en Android)
+1. Crea un bot con `@BotFather` y copia su `bot_token`.
+2. Crea **2 canales** en Telegram y agrega tu bot como administrador en ambos:
+   - Canal de cortes → *«Se fue Doña Lucía»*
+   - Canal de regreso → *«Regresó Doña Lucía»*
+3. En Telegram (Android), abre cada canal → **Notificaciones → Personalizar → Sonido → Subir sonido** y carga tus 2 audios MP3 de voz.
+4. Añade estas variables a tu `.env`:
    ```env
-   DONA_LUCIA_PUSHOVER_ENABLED=true
-   DONA_LUCIA_PUSHOVER_APP_TOKEN=tu_app_token
-   DONA_LUCIA_PUSHOVER_USER_KEY=tu_user_o_group_key
-   DONA_LUCIA_PUSHOVER_SOUND_DOWN=se_fue_dona_lucia
-   DONA_LUCIA_PUSHOVER_SOUND_UP=regreso_dona_lucia
-   DONA_LUCIA_PUSHOVER_PRIORITY_DOWN=1
-   DONA_LUCIA_PUSHOVER_PRIORITY_UP=0
-   DONA_LUCIA_PUSHOVER_SUBSCRIBE_URL=https://pushover.net/subscribe/...
-   DONA_LUCIA_APP_URL=https://donalucia.leandrus.net/
+   DONA_LUCIA_TELEGRAM_ENABLED=true
+   DONA_LUCIA_TELEGRAM_BOT_TOKEN=tu_bot_token
+   DONA_LUCIA_TELEGRAM_CHAT_ID=-100...
+   DONA_LUCIA_TELEGRAM_CHAT_ID_DOWN=-100...
+   DONA_LUCIA_TELEGRAM_CHAT_ID_UP=-100...
+   # Opcional: si lo pones, aparece el botón "Canal Telegram" en la web
+   DONA_LUCIA_TELEGRAM_PUBLIC_URL=https://t.me/tu_canal
    ```
 
-### Opción 2: Web Push público desde la PWA (sin instalar Pushover)
+### Opción 2: `ntfy.sh` con 2 tópicos (open-source, tonos MP3 en Android)
+1. Instala **ntfy** en tu Android (Play Store / F-Droid, gratis y sin cuenta obligatoria).
+2. Elige 2 nombres de tópico difíciles de adivinar (ej. `donalucia-corte-x9k2` y `donalucia-luz-x9k2`) y suscríbete a ambos en la app.
+3. En Android, mantén presionada la app **ntfy → Notificaciones** (o dentro de la configuración de cada tópico) y asigna un tono MP3 distinto a cada uno: *«Se fue Doña Lucía»* y *«Regresó Doña Lucía»*.
+4. Añade estas variables a tu `.env`:
+   ```env
+   DONA_LUCIA_NTFY_ENABLED=true
+   DONA_LUCIA_NTFY_SERVER=https://ntfy.sh
+   DONA_LUCIA_NTFY_TOPIC_DOWN=donalucia-corte-x9k2
+   DONA_LUCIA_NTFY_TOPIC_UP=donalucia-luz-x9k2
+   ```
+
+### Opción 3: Web Push público desde la PWA (sin instalar apps externas)
 Permite que cualquier visitante pulse **Activar alertas** en la web/PWA y reciba notificaciones nativas (con el tono estándar del navegador/móvil):
 
 1. Importa [`sql/migration_002_push.sql`](sql/migration_002_push.sql) en tu base de datos MySQL (una sola vez).

@@ -3,6 +3,7 @@ web/config/config.php
 firmware/dona_lucia_esp8266/secrets.h
 .env
 .env.*
+!.env.example
 
 # Documentos privados y respaldos locales
 *.pdf

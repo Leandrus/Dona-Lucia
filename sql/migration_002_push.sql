@@ -1,6 +1,6 @@
 -- Migración 002: tabla de suscripciones Web Push (PWA público)
 -- Solo es necesaria si activas DONA_LUCIA_WEBPUSH_ENABLED=true.
--- Pushover funciona sin ejecutar esta migración.
+-- Telegram y ntfy funcionan sin ejecutar esta migración.
 
 CREATE TABLE IF NOT EXISTS `push_subscriptions` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

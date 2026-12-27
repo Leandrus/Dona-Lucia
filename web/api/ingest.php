@@ -217,7 +217,7 @@ try {
     $pdo->commit();
 
     // Si hay notificaciones pendientes y el servidor permite cerrar la respuesta HTTP primero,
-    // el ESP8266 recibe 200 OK inmediato sin esperar la latencia de Pushover/Telegram/Web Push.
+    // el ESP8266 recibe 200 OK inmediato sin esperar la latencia de Telegram/ntfy/Web Push.
     if ($notifyUpDetails !== null) {
         $canFinishEarly = function_exists('litespeed_finish_request') || function_exists('fastcgi_finish_request');
         if ($canFinishEarly) {

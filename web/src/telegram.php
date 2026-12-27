@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Envío opcional de alertas y resúmenes por Telegram.
  */
 
-function telegram_send(array $config, string $text): bool
+function telegram_send(array $config, string $text, ?string $chatIdOverride = null): bool
 {
     $tg = $config['telegram'] ?? [];
     if (empty($tg['enabled'])) {
@@ -13,7 +13,8 @@ function telegram_send(array $config, string $text): bool
     }
 
     $token = trim((string) ($tg['bot_token'] ?? ''));
-    $chatId = trim((string) ($tg['chat_id'] ?? ''));
+    $override = $chatIdOverride !== null ? trim($chatIdOverride) : '';
+    $chatId = $override !== '' ? $override : trim((string) ($tg['chat_id'] ?? ''));
     if ($token === '' || $chatId === '' || !function_exists('curl_init')) {
         return false;
     }
@@ -50,6 +51,24 @@ function telegram_send(array $config, string $text): bool
 
     $decoded = json_decode((string) $response, true);
     return is_array($decoded) && !empty($decoded['ok']);
+}
+
+function telegram_safe_public_url(array $config): ?string
+{
+    $raw = trim((string) ($config['telegram']['public_url'] ?? ''));
+    if ($raw === '' || !filter_var($raw, FILTER_VALIDATE_URL)) {
+        return null;
+    }
+    $parts = parse_url($raw);
+    if (!is_array($parts)) {
+        return null;
+    }
+    $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+    $host = strtolower((string) ($parts['host'] ?? ''));
+    if ($scheme !== 'https' || $host !== 't.me') {
+        return null;
+    }
+    return $raw;
 }
 
 function alert_log_insert(PDO $pdo, string $alertType, string $windowKey, string $message, bool $delivered): void

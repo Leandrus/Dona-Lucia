@@ -35,6 +35,7 @@ return [
 
     'app' => [
         'site_name' => 'Doña Lucía',
+        'app_url' => 'https://donalucia.leandrus.net/',
         'timezone' => 'America/Caracas',
 
         // Segundos sin recibir señal antes de abrir un corte eléctrico.
@@ -57,26 +58,23 @@ return [
     ],
 
     'telegram' => [
-        // Cambia a true si quieres resúmenes de corte/regreso y pre-alertas desde la webapp.
+        // 100% gratis. Usa chat_id_down y chat_id_up para asignar audios MP3 distintos en Android.
         'enabled' => false,
         'bot_token' => '',
         'chat_id' => '',
+        'chat_id_down' => '',
+        'chat_id_up' => '',
+        // Opcional: enlace público https://t.me/... para mostrar el botón "Canal Telegram".
+        'public_url' => '',
     ],
 
-    'pushover' => [
-        // Pushover permite elegir un sonido personalizado distinto para corte y regreso.
+    'ntfy' => [
+        // 100% gratis y open-source. Dos tópicos permiten audios MP3 distintos por evento en Android.
         'enabled' => false,
-        'app_token' => '',
-        // Acepta User Key personal o Delivery Group Key.
-        'user_key' => '',
-        'device' => '',
-        'sound_down' => 'se_fue_dona_lucia',
-        'sound_up' => 'regreso_dona_lucia',
-        'priority_down' => 1,
-        'priority_up' => 0,
-        // Opcional: URL pública de suscripción del Delivery Group en Pushover.
-        'subscribe_url' => '',
-        'app_url' => 'https://donalucia.leandrus.net/',
+        'server' => 'https://ntfy.sh',
+        'topic_down' => '',
+        'topic_up' => '',
+        'token' => '',
     ],
 
     'webpush' => [

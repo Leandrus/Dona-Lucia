@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 /**
- * Despachador unificado de notificaciones de Doña Lucía:
- *   - Pushover (con sonidos de voz personalizados: se_fue_dona_lucia / regreso_dona_lucia)
- *   - Telegram (opcional)
- *   - Web Push público para visitantes de la PWA (opcional)
+ * Despachador unificado de notificaciones 100% gratuitas de Doña Lucía:
+ *   - Telegram con 1 o 2 canales (permite tonos MP3 personalizados en Android)
+ *   - ntfy (https://ntfy.sh) con 2 tópicos (permite tonos MP3 personalizados en Android)
+ *   - Web Push público para visitantes de la PWA (sin instalar apps externas)
  */
 
 function notify_power_event(PDO $pdo, array $config, string $event, array $details): array
@@ -14,7 +14,7 @@ function notify_power_event(PDO $pdo, array $config, string $event, array $detai
     $outageId = isset($details['outage_id']) ? (int) $details['outage_id'] : 0;
     $windowSuffix = $outageId > 0 ? 'outage:' . $outageId : 'test:' . gmdate('YmdHis');
 
-    $appUrl = trim((string) ($config['pushover']['app_url'] ?? 'https://donalucia.leandrus.net/'));
+    $appUrl = trim((string) ($config['app']['app_url'] ?? 'https://donalucia.leandrus.net/'));
     if ($appUrl === '' || !filter_var($appUrl, FILTER_VALIDATE_URL)) {
         $appUrl = 'https://donalucia.leandrus.net/';
     }
@@ -32,8 +32,10 @@ function notify_power_event(PDO $pdo, array $config, string $event, array $detai
             htmlspecialchars($localTime, ENT_QUOTES, 'UTF-8'),
             htmlspecialchars($elapsedLabel, ENT_QUOTES, 'UTF-8')
         );
-        $sound = (string) ($config['pushover']['sound_down'] ?? 'se_fue_dona_lucia');
-        $priority = (int) ($config['pushover']['priority_down'] ?? 1);
+        $tgChatOverride = (string) ($config['telegram']['chat_id_down'] ?? '');
+        $ntfyTopic = (string) ($config['ntfy']['topic_down'] ?? '');
+        $ntfyPriority = 4;
+        $ntfyTags = 'zap';
     } else {
         $title = 'Regresó Doña Lucía';
         $kindText = (string) ($details['kind_label'] ?? 'Apagón');
@@ -49,35 +51,37 @@ function notify_power_event(PDO $pdo, array $config, string $event, array $detai
             htmlspecialchars($durationLabel, ENT_QUOTES, 'UTF-8'),
             htmlspecialchars($localTime, ENT_QUOTES, 'UTF-8')
         );
-        $sound = (string) ($config['pushover']['sound_up'] ?? 'regreso_dona_lucia');
-        $priority = (int) ($config['pushover']['priority_up'] ?? 0);
+        $tgChatOverride = (string) ($config['telegram']['chat_id_up'] ?? '');
+        $ntfyTopic = (string) ($config['ntfy']['topic_up'] ?? '');
+        $ntfyPriority = 3;
+        $ntfyTags = 'bulb';
     }
 
     $results = [
-        'pushover' => null,
         'telegram' => null,
+        'ntfy' => null,
         'webpush' => null,
     ];
 
-    // 1. Pushover (sonidos de voz personalizados)
-    if (!empty($config['pushover']['enabled'])) {
-        try {
-            $ok = pushover_send($config, $title, $plainBody, $sound, $priority);
-            $results['pushover'] = $ok;
-            alert_log_insert($pdo, $isDown ? 'down' : 'up', 'pushover:' . $windowSuffix, $title . ' — ' . $plainBody, $ok);
-        } catch (Throwable) {
-            $results['pushover'] = false;
-        }
-    }
-
-    // 2. Telegram (opcional)
+    // 1. Telegram (1 o 2 canales gratuitos)
     if (!empty($config['telegram']['enabled'])) {
         try {
-            $ok = telegram_send($config, $tgMessage);
+            $ok = telegram_send($config, $tgMessage, $tgChatOverride);
             $results['telegram'] = $ok;
             alert_log_insert($pdo, $isDown ? 'down' : 'up', $windowSuffix, $tgMessage, $ok);
         } catch (Throwable) {
             $results['telegram'] = false;
+        }
+    }
+
+    // 2. ntfy (gratuito, open-source, 2 tópicos con tonos personalizados en Android)
+    if (!empty($config['ntfy']['enabled']) && trim($ntfyTopic) !== '') {
+        try {
+            $ok = ntfy_send($config, $ntfyTopic, $title, $plainBody, $ntfyPriority, $ntfyTags);
+            $results['ntfy'] = $ok;
+            alert_log_insert($pdo, $isDown ? 'down' : 'up', 'ntfy:' . $windowSuffix, $title . ' — ' . $plainBody, $ok);
+        } catch (Throwable) {
+            $results['ntfy'] = false;
         }
     }
 
@@ -95,7 +99,14 @@ function notify_power_event(PDO $pdo, array $config, string $event, array $detai
             $stats = webpush_broadcast($pdo, $config, $wpPayload, $isDown ? 'high' : 'normal');
             $results['webpush'] = $stats;
             $delivered = ($stats['sent'] ?? 0) > 0;
-            $logMsg = sprintf('%s — %s (enviados: %d, fallidos: %d, depurados: %d)', $title, $plainBody, $stats['sent'], $stats['failed'], $stats['pruned']);
+            $logMsg = sprintf(
+                '%s — %s (enviados: %d, fallidos: %d, depurados: %d)',
+                $title,
+                $plainBody,
+                $stats['sent'],
+                $stats['failed'],
+                $stats['pruned']
+            );
             alert_log_insert($pdo, $isDown ? 'down' : 'up', 'webpush:' . $windowSuffix, $logMsg, $delivered);
         } catch (Throwable) {
             $results['webpush'] = ['sent' => 0, 'failed' => 1, 'pruned' => 0];

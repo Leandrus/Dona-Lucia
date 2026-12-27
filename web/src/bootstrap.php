@@ -209,6 +209,7 @@ $config = [
     ],
     'app' => [
         'site_name' => 'Doña Lucía',
+        'app_url' => 'https://donalucia.leandrus.net/',
         'timezone' => 'America/Caracas',
         'outage_threshold_sec' => 150,
         'micro_outage_max_sec' => 90,
@@ -221,18 +222,16 @@ $config = [
         'enabled' => false,
         'bot_token' => '',
         'chat_id' => '',
+        'chat_id_down' => '',
+        'chat_id_up' => '',
+        'public_url' => '',
     ],
-    'pushover' => [
+    'ntfy' => [
         'enabled' => false,
-        'app_token' => '',
-        'user_key' => '',
-        'device' => '',
-        'sound_down' => 'se_fue_dona_lucia',
-        'sound_up' => 'regreso_dona_lucia',
-        'priority_down' => 1,
-        'priority_up' => 0,
-        'subscribe_url' => '',
-        'app_url' => 'https://donalucia.leandrus.net/',
+        'server' => 'https://ntfy.sh',
+        'topic_down' => '',
+        'topic_up' => '',
+        'token' => '',
     ],
     'webpush' => [
         'enabled' => false,
@@ -268,16 +267,17 @@ if (!empty($envVars)) {
         'DONA_LUCIA_DEVICE_API_KEY' => ['security', 'device_api_key'],
         'DONA_LUCIA_CRON_SECRET' => ['security', 'cron_secret'],
         'DONA_LUCIA_SITE_NAME' => ['app', 'site_name'],
+        'DONA_LUCIA_APP_URL' => ['app', 'app_url'],
         'DONA_LUCIA_TIMEZONE' => ['app', 'timezone'],
         'DONA_LUCIA_TELEGRAM_BOT_TOKEN' => ['telegram', 'bot_token'],
         'DONA_LUCIA_TELEGRAM_CHAT_ID' => ['telegram', 'chat_id'],
-        'DONA_LUCIA_PUSHOVER_APP_TOKEN' => ['pushover', 'app_token'],
-        'DONA_LUCIA_PUSHOVER_USER_KEY' => ['pushover', 'user_key'],
-        'DONA_LUCIA_PUSHOVER_DEVICE' => ['pushover', 'device'],
-        'DONA_LUCIA_PUSHOVER_SOUND_DOWN' => ['pushover', 'sound_down'],
-        'DONA_LUCIA_PUSHOVER_SOUND_UP' => ['pushover', 'sound_up'],
-        'DONA_LUCIA_PUSHOVER_SUBSCRIBE_URL' => ['pushover', 'subscribe_url'],
-        'DONA_LUCIA_APP_URL' => ['pushover', 'app_url'],
+        'DONA_LUCIA_TELEGRAM_CHAT_ID_DOWN' => ['telegram', 'chat_id_down'],
+        'DONA_LUCIA_TELEGRAM_CHAT_ID_UP' => ['telegram', 'chat_id_up'],
+        'DONA_LUCIA_TELEGRAM_PUBLIC_URL' => ['telegram', 'public_url'],
+        'DONA_LUCIA_NTFY_SERVER' => ['ntfy', 'server'],
+        'DONA_LUCIA_NTFY_TOPIC_DOWN' => ['ntfy', 'topic_down'],
+        'DONA_LUCIA_NTFY_TOPIC_UP' => ['ntfy', 'topic_up'],
+        'DONA_LUCIA_NTFY_TOKEN' => ['ntfy', 'token'],
         'DONA_LUCIA_VAPID_SUBJECT' => ['webpush', 'subject'],
         'DONA_LUCIA_VAPID_PUBLIC_KEY' => ['webpush', 'public_key'],
         'DONA_LUCIA_VAPID_PRIVATE_KEY' => ['webpush', 'private_key'],
@@ -297,8 +297,6 @@ if (!empty($envVars)) {
         'DONA_LUCIA_MIN_DAYS_FOR_PATTERNS' => ['app', 'min_days_for_patterns'],
         'DONA_LUCIA_PREALERT_RISK_THRESHOLD' => ['app', 'prealert_risk_threshold'],
         'DONA_LUCIA_HEARTBEAT_RETENTION_DAYS' => ['app', 'heartbeat_retention_days'],
-        'DONA_LUCIA_PUSHOVER_PRIORITY_DOWN' => ['pushover', 'priority_down'],
-        'DONA_LUCIA_PUSHOVER_PRIORITY_UP' => ['pushover', 'priority_up'],
         'DONA_LUCIA_WEBPUSH_MAX_SUBS' => ['webpush', 'max_subscriptions'],
     ];
     foreach ($envIntMap as $envKey => [$section, $field]) {
@@ -309,7 +307,7 @@ if (!empty($envVars)) {
 
     $envBoolMap = [
         'DONA_LUCIA_TELEGRAM_ENABLED' => ['telegram', 'enabled'],
-        'DONA_LUCIA_PUSHOVER_ENABLED' => ['pushover', 'enabled'],
+        'DONA_LUCIA_NTFY_ENABLED' => ['ntfy', 'enabled'],
         'DONA_LUCIA_WEBPUSH_ENABLED' => ['webpush', 'enabled'],
     ];
     foreach ($envBoolMap as $envKey => [$section, $field]) {
@@ -372,7 +370,7 @@ date_default_timezone_set('UTC');
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/telegram.php';
-require_once __DIR__ . '/pushover.php';
+require_once __DIR__ . '/ntfy.php';
 require_once __DIR__ . '/webpush.php';
 require_once __DIR__ . '/notifications.php';
 require_once __DIR__ . '/analytics.php';

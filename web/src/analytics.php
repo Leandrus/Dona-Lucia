@@ -332,7 +332,7 @@ function get_public_dashboard_data(PDO $pdo, array $config): array
         'notifications' => [
             'webpush_enabled' => $webpushEnabled,
             'vapid_public_key' => $webpushEnabled ? trim((string) ($config['webpush']['public_key'] ?? '')) : null,
-            'pushover_subscribe_url' => pushover_safe_subscribe_url($config),
+            'telegram_public_url' => telegram_safe_public_url($config),
         ],
         'status' => [
             'code' => $status,
