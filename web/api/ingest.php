@@ -115,8 +115,7 @@ try {
     );
     $openOutage = $openStmt->fetch() ?: null;
 
-    $telegramToSend = null;
-    $telegramWindowKey = null;
+    $notifyUpDetails = null;
 
     if ($openOutage !== null) {
         $startDt = parse_utc_datetime((string) $openOutage['started_at']);
@@ -142,18 +141,17 @@ try {
             ':id' => (int) $openOutage['id'],
         ]);
 
-        if (empty($openOutage['notified_up']) && !empty($config['telegram']['enabled'])) {
+        if (empty($openOutage['notified_up'])) {
             $localNow = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
                 ->setTimezone(new DateTimeZone($tzName))
                 ->format('d/m/Y H:i');
             $kindText = $kind === 'micro_outage' ? 'Microcorte' : 'Apagón';
-            $telegramToSend = sprintf(
-                "<b>✅ Regresó la luz</b>\nTipo: %s\nDuración: <b>%s</b>\nHora: %s",
-                $kindText,
-                format_duration($durationSec),
-                $localNow
-            );
-            $telegramWindowKey = 'outage:' . (int) $openOutage['id'];
+            $notifyUpDetails = [
+                'outage_id' => (int) $openOutage['id'],
+                'kind_label' => $kindText,
+                'duration_label' => format_duration($durationSec),
+                'local_time' => $localNow,
+            ];
         }
     } elseif ($eventType === 'boot' && $lastBootId !== null && $bootId !== $lastBootId && $lastHbDt !== null) {
         // El equipo se reinició entre dos ejecuciones del cron (corte corto o rebote)
@@ -218,10 +216,28 @@ try {
 
     $pdo->commit();
 
-    // Enviar Telegram fuera de la transacción para no bloquear la BD
-    if ($telegramToSend !== null && $telegramWindowKey !== null) {
-        $delivered = telegram_send($config, $telegramToSend);
-        alert_log_insert($pdo, 'up', $telegramWindowKey, $telegramToSend, $delivered);
+    // Si hay notificaciones pendientes y el servidor permite cerrar la respuesta HTTP primero,
+    // el ESP8266 recibe 200 OK inmediato sin esperar la latencia de Pushover/Telegram/Web Push.
+    if ($notifyUpDetails !== null) {
+        $canFinishEarly = function_exists('litespeed_finish_request') || function_exists('fastcgi_finish_request');
+        if ($canFinishEarly) {
+            ignore_user_abort(true);
+            http_response_code(200);
+            header('Content-Type: application/json; charset=utf-8');
+            header('X-Content-Type-Options: nosniff');
+            echo json_encode([
+                'ok' => true,
+                'server_time_utc' => $nowUtcStr,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if (function_exists('litespeed_finish_request')) {
+                litespeed_finish_request();
+            } else {
+                fastcgi_finish_request();
+            }
+            notify_power_event($pdo, $config, 'up', $notifyUpDetails);
+            exit;
+        }
+        notify_power_event($pdo, $config, 'up', $notifyUpDetails);
     }
 
     json_response([

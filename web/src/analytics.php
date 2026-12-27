@@ -322,11 +322,18 @@ function get_public_dashboard_data(PDO $pdo, array $config): array
         ];
     }
 
+    $webpushEnabled = webpush_is_configured($config);
+
     return [
         'ok' => true,
         'site_name' => (string) ($app['site_name'] ?? 'Doña Lucía'),
         'timezone' => $tzName,
         'generated_at' => $nowLocal->format(DateTimeInterface::ATOM),
+        'notifications' => [
+            'webpush_enabled' => $webpushEnabled,
+            'vapid_public_key' => $webpushEnabled ? trim((string) ($config['webpush']['public_key'] ?? '')) : null,
+            'pushover_subscribe_url' => pushover_safe_subscribe_url($config),
+        ],
         'status' => [
             'code' => $status,
             'label' => $statusLabel,

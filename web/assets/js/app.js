@@ -2,9 +2,12 @@
   "use strict";
 
   var API_URL = "api/public.php";
+  var PUSH_SUBSCRIBE_URL = "api/push-subscribe.php";
   var REFRESH_MS = 30000;
   var lastData = null;
   var deferredInstallPrompt = null;
+  var vapidPublicKey = null;
+  var pushBusy = false;
 
   function formatDuration(sec) {
     if (sec === null || sec === undefined || isNaN(sec)) {
@@ -304,6 +307,7 @@
 
     setText("last-updated", "Actualizado: " + formatDateTime(data.generated_at, tz));
 
+    configureNotificationControls(data.notifications || {});
     renderCharts(data);
     renderEvents(data.events || [], tz);
   }
@@ -425,7 +429,131 @@
     });
   }
 
+  // ---- Notificaciones públicas: Pushover (voz) + Web Push (PWA) ----
+  function urlBase64ToUint8Array(base64String) {
+    var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    var rawData = window.atob(base64);
+    var outputArray = new Uint8Array(rawData.length);
+    for (var i = 0; i < rawData.length; i++) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
+
+  function updatePushButtonUi(subscribed) {
+    var btn = document.getElementById("push-toggle-btn");
+    if (!btn) return;
+    btn.classList.toggle("is-subscribed", !!subscribed);
+    btn.textContent = subscribed ? "Alertas activas" : "Activar alertas";
+  }
+
+  function syncPushSubscriptionState() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      return;
+    }
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (sub) {
+      updatePushButtonUi(!!sub);
+    }).catch(function () {
+      // Ignorar errores de estado inicial
+    });
+  }
+
+  function configureNotificationControls(notif) {
+    var poLink = document.getElementById("pushover-subscribe-link");
+    if (poLink) {
+      if (notif.pushover_subscribe_url) {
+        poLink.href = notif.pushover_subscribe_url;
+        poLink.classList.remove("hidden");
+      } else {
+        poLink.classList.add("hidden");
+      }
+    }
+
+    var pushBtn = document.getElementById("push-toggle-btn");
+    if (!pushBtn) return;
+
+    var supported = (
+      "serviceWorker" in navigator &&
+      "PushManager" in window &&
+      "Notification" in window
+    );
+    if (notif.webpush_enabled && notif.vapid_public_key && supported) {
+      vapidPublicKey = notif.vapid_public_key;
+      pushBtn.classList.remove("hidden");
+      syncPushSubscriptionState();
+    } else {
+      vapidPublicKey = null;
+      pushBtn.classList.add("hidden");
+    }
+  }
+
+  function toggleWebPush() {
+    if (pushBusy || !vapidPublicKey) return;
+    var btn = document.getElementById("push-toggle-btn");
+    if (!btn) return;
+
+    pushBusy = true;
+    btn.disabled = true;
+
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (existing) {
+        if (existing) {
+          var endpoint = existing.endpoint;
+          return fetch(PUSH_SUBSCRIBE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "unsubscribe", endpoint: endpoint })
+          }).then(function () {
+            return existing.unsubscribe();
+          }).then(function () {
+            updatePushButtonUi(false);
+          });
+        }
+
+        return Notification.requestPermission().then(function (permission) {
+          if (permission !== "granted") {
+            throw new Error("Permiso de notificaciones denegado en el navegador.");
+          }
+          return reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+          });
+        }).then(function (sub) {
+          var json = sub.toJSON();
+          return fetch(PUSH_SUBSCRIBE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "subscribe",
+              endpoint: json.endpoint,
+              keys: json.keys
+            })
+          }).then(function (res) {
+            return res.json().then(function (data) {
+              if (!res.ok || !data || !data.ok) {
+                throw new Error((data && data.error) || "No se pudo guardar la suscripción.");
+              }
+              updatePushButtonUi(true);
+            });
+          });
+        });
+      });
+    }).catch(function (err) {
+      showError(err && err.message ? err.message : "No se pudieron configurar las alertas.");
+    }).finally(function () {
+      pushBusy = false;
+      btn.disabled = false;
+    });
+  }
+
   // Recargar rápido al volver a abrir la app o recuperar conexión
+  var pushToggleBtn = document.getElementById("push-toggle-btn");
+  if (pushToggleBtn) {
+    pushToggleBtn.addEventListener("click", toggleWebPush);
+  }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") {
       loadData();

@@ -1,7 +1,7 @@
 "use strict";
 
-var SHELL_CACHE = "dona-lucia-shell-v1";
-var API_CACHE = "dona-lucia-api-v1";
+var SHELL_CACHE = "dona-lucia-shell-v2";
+var API_CACHE = "dona-lucia-api-v2";
 var SHELL_ASSETS = [
   "/",
   "/assets/css/style.css",
@@ -17,7 +17,6 @@ self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(SHELL_CACHE).then(function (cache) {
       return cache.addAll(SHELL_ASSETS).catch(function () {
-        // No bloquear la instalación si un recurso puntual falla
         return Promise.resolve();
       });
     }).then(function () {
@@ -60,8 +59,12 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // Nunca interceptar ingesta ni exportaciones
-  if (url.pathname.indexOf("/api/ingest.php") !== -1 || url.pathname.indexOf("/api/export.php") !== -1) {
+  // Nunca interceptar ingesta, exportaciones ni suscripciones push
+  if (
+    url.pathname.indexOf("/api/ingest.php") !== -1 ||
+    url.pathname.indexOf("/api/export.php") !== -1 ||
+    url.pathname.indexOf("/api/push-subscribe.php") !== -1
+  ) {
     return;
   }
 
@@ -103,6 +106,71 @@ self.addEventListener("fetch", function (event) {
         }
         return undefined;
       });
+    })
+  );
+});
+
+// ---- Notificaciones Web Push públicas ----
+self.addEventListener("push", function (event) {
+  var data = {
+    title: "Doña Lucía",
+    body: "Actualización en el suministro eléctrico.",
+    event: "info",
+    url: "/",
+    tag: "dona-lucia-event",
+    timestamp: Date.now()
+  };
+
+  if (event.data) {
+    try {
+      var parsed = event.data.json();
+      if (parsed && typeof parsed === "object") {
+        if (parsed.title) data.title = String(parsed.title);
+        if (parsed.body) data.body = String(parsed.body);
+        if (parsed.event) data.event = String(parsed.event);
+        if (parsed.url) data.url = String(parsed.url);
+        if (parsed.tag) data.tag = String(parsed.tag);
+        if (parsed.timestamp) data.timestamp = Number(parsed.timestamp) || Date.now();
+      }
+    } catch (e) {
+      data.body = event.data.text() || data.body;
+    }
+  }
+
+  var vibratePattern = data.event === "down"
+    ? [250, 120, 250, 120, 400]
+    : [140, 80, 140];
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: "/assets/icons/icon-192.png",
+      badge: "/assets/icons/icon-192.png",
+      tag: data.tag,
+      renotify: true,
+      vibrate: vibratePattern,
+      timestamp: data.timestamp,
+      data: { url: data.url }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var targetUrl = (event.notification && event.notification.data && event.notification.data.url) || "/";
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clientList) {
+      for (var i = 0; i < clientList.length; i++) {
+        var client = clientList[i];
+        if (client.url.indexOf(self.location.origin) === 0 && "focus" in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
     })
   );
 });

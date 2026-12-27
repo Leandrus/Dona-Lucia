@@ -69,19 +69,20 @@ try {
                 $newOutageId = (int) $pdo->lastInsertId();
                 $summary['outage_opened'] = true;
 
-                if (!empty($config['telegram']['enabled'])) {
-                    $localStart = $lastHbDt->setTimezone($localTz)->format('d/m/Y H:i');
-                    $msg = sprintf(
-                        "<b>⚠️ Se fue la luz (sin señal)</b>\nÚltimo ping: %s\nSin respuesta hace: <b>%s</b>",
-                        $localStart,
-                        format_duration($elapsed)
-                    );
-                    $delivered = telegram_send($config, $msg);
-                    alert_log_insert($pdo, 'down', 'outage:' . $newOutageId, $msg, $delivered);
-                    if ($delivered) {
-                        $pdo->prepare('UPDATE `outages` SET `notified_down` = 1 WHERE `id` = :id')
-                            ->execute([':id' => $newOutageId]);
-                    }
+                $localStart = $lastHbDt->setTimezone($localTz)->format('d/m/Y H:i');
+                $notifyResults = notify_power_event($pdo, $config, 'down', [
+                    'outage_id' => $newOutageId,
+                    'last_signal_local' => $localStart,
+                    'elapsed_label' => format_duration($elapsed),
+                ]);
+                $anyDelivered = (
+                    $notifyResults['pushover'] === true ||
+                    $notifyResults['telegram'] === true ||
+                    (is_array($notifyResults['webpush']) && ($notifyResults['webpush']['sent'] ?? 0) > 0)
+                );
+                if ($anyDelivered) {
+                    $pdo->prepare('UPDATE `outages` SET `notified_down` = 1 WHERE `id` = :id')
+                        ->execute([':id' => $newOutageId]);
                 }
             }
         }

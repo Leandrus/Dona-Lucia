@@ -106,5 +106,46 @@ Dona-Lucia/
 - **1 destello corto**: ping y reporte enviados correctamente.
 - **3 destellos rápidos**: fallo temporal en Healthchecks o en la webapp (se reintenta en el próximo ciclo y los eventos fallidos se guardan en cola corta en RAM).
 
+## Notificaciones móviles («Se fue Doña Lucía» / «Regresó Doña Lucía»)
+
+### Opción 1: Pushover con sonidos de voz personalizados (Android / iOS)
+Ideal para escuchar exactamente **«Se fue Doña Lucía»** y **«Regresó Doña Lucía»** incluso con el teléfono bloqueado:
+
+1. Instala **Pushover** en tu teléfono y crea tu cuenta (puedes subir sonidos personalizados desde la web de Pushover).
+2. En **pushover.net → Your Custom Sounds**, sube tus 2 audios cortos (MP3/WAV) con estos nombres exactos:
+   - `se_fue_dona_lucia` → voz diciendo *«Se fue Doña Lucía»*
+   - `regreso_dona_lucia` → voz diciendo *«Regresó Doña Lucía»*
+3. En **pushover.net → Create an Application/API Token**, crea una app (ej. `Doña Lucía`) y copia su **API Token**.
+4. Para recibirlas solo tú, usa tu **User Key**.  
+   Para que **otros visitantes también se suscriban con Pushover**, crea un **Delivery Group**, añade tu dispositivo, copia la **Group Key** y el **Subscription URL** público (si lo defines en `.env`, aparecerá un botón **Alertas con voz** en la webapp).
+5. Añade estas variables a tu `.env`:
+   ```env
+   DONA_LUCIA_PUSHOVER_ENABLED=true
+   DONA_LUCIA_PUSHOVER_APP_TOKEN=tu_app_token
+   DONA_LUCIA_PUSHOVER_USER_KEY=tu_user_o_group_key
+   DONA_LUCIA_PUSHOVER_SOUND_DOWN=se_fue_dona_lucia
+   DONA_LUCIA_PUSHOVER_SOUND_UP=regreso_dona_lucia
+   DONA_LUCIA_PUSHOVER_PRIORITY_DOWN=1
+   DONA_LUCIA_PUSHOVER_PRIORITY_UP=0
+   DONA_LUCIA_PUSHOVER_SUBSCRIBE_URL=https://pushover.net/subscribe/...
+   DONA_LUCIA_APP_URL=https://donalucia.leandrus.net/
+   ```
+
+### Opción 2: Web Push público desde la PWA (sin instalar Pushover)
+Permite que cualquier visitante pulse **Activar alertas** en la web/PWA y reciba notificaciones nativas (con el tono estándar del navegador/móvil):
+
+1. Importa [`sql/migration_002_push.sql`](sql/migration_002_push.sql) en tu base de datos MySQL (una sola vez).
+2. Genera tu par de claves VAPID por CLI:
+   ```bash
+   php web/cron/generate-vapid.php
+   ```
+3. Copia las 4 líneas `DONA_LUCIA_WEBPUSH_*` / `DONA_LUCIA_VAPID_*` a tu `.env` (no se suben a GitHub).
+
+### Probar las notificaciones sin desconectar el ESP8266
+```bash
+php web/cron/test-notifications.php down
+php web/cron/test-notifications.php up
+```
+
 ## Notas sobre pre-alertas
 Las pre-alertas de **Doña Lucía** son **estimaciones probabilísticas** basadas en el historial de cortes por franja horaria. Solo se activan después de alcanzar `min_days_for_patterns` días observados (por defecto 7) y nunca garantizan que vaya a ocurrir un corte.

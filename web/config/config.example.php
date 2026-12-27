@@ -62,4 +62,29 @@ return [
         'bot_token' => '',
         'chat_id' => '',
     ],
+
+    'pushover' => [
+        // Pushover permite elegir un sonido personalizado distinto para corte y regreso.
+        'enabled' => false,
+        'app_token' => '',
+        // Acepta User Key personal o Delivery Group Key.
+        'user_key' => '',
+        'device' => '',
+        'sound_down' => 'se_fue_dona_lucia',
+        'sound_up' => 'regreso_dona_lucia',
+        'priority_down' => 1,
+        'priority_up' => 0,
+        // Opcional: URL pública de suscripción del Delivery Group en Pushover.
+        'subscribe_url' => '',
+        'app_url' => 'https://donalucia.leandrus.net/',
+    ],
+
+    'webpush' => [
+        // Web Push público para visitantes de la PWA (requiere sql/migration_002_push.sql y claves VAPID).
+        'enabled' => false,
+        'subject' => 'mailto:admin@tu-dominio.com',
+        'public_key' => '',
+        'private_key' => '',
+        'max_subscriptions' => 500,
+    ],
 ];

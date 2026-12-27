@@ -36,6 +36,8 @@ $safeSiteName = htmlspecialchars($siteName, ENT_QUOTES, 'UTF-8');
         <p class="subtitle">Monitor automático de suministro eléctrico.</p>
       </div>
       <div class="meta-right">
+        <a id="pushover-subscribe-link" class="btn btn-voice hidden" href="#" target="_blank" rel="noopener noreferrer">Alertas con voz</a>
+        <button type="button" id="push-toggle-btn" class="btn btn-push hidden">Activar alertas</button>
         <button type="button" id="install-app-btn" class="btn btn-install hidden">Instalar app</button>
         <span id="last-updated" class="muted">Actualizando…</span>
       </div>

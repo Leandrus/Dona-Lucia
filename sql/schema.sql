@@ -52,3 +52,16 @@ CREATE TABLE IF NOT EXISTS `alerts_log` (
   KEY `idx_alerts_type_window` (`alert_type`, `window_key`),
   KEY `idx_alerts_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `push_subscriptions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `endpoint_hash` CHAR(64) NOT NULL,
+  `endpoint` VARCHAR(1000) NOT NULL,
+  `p256dh` VARCHAR(255) NOT NULL,
+  `auth` VARCHAR(128) NOT NULL,
+  `created_at` DATETIME NOT NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_push_endpoint_hash` (`endpoint_hash`),
+  KEY `idx_push_updated_at` (`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
