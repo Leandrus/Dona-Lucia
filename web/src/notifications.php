@@ -19,7 +19,7 @@ function notify_power_event(PDO $pdo, array $config, string $event, array $detai
     }
 
     if ($isDown) {
-        $title = 'Se fue Doña Lucía';
+        $title = '🔴Doña Lucía se fue';
         $localTime = (string) ($details['last_signal_local'] ?? '');
         $elapsedLabel = (string) ($details['elapsed_label'] ?? '');
         $plainBody = $elapsedLabel !== ''
@@ -32,7 +32,7 @@ function notify_power_event(PDO $pdo, array $config, string $event, array $detai
             htmlspecialchars($elapsedLabel, ENT_QUOTES, 'UTF-8')
         );
     } else {
-        $title = 'Regresó Doña Lucía';
+        $title = '🟢Doña Lucía Regresó';
         $kindText = (string) ($details['kind_label'] ?? 'Apagón');
         $durationLabel = (string) ($details['duration_label'] ?? '');
         $localTime = (string) ($details['local_time'] ?? '');
