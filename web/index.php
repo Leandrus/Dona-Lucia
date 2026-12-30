@@ -41,7 +41,6 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
       <div class="meta-right">
         <button type="button" id="push-toggle-btn" class="btn btn-push hidden">Activar alertas</button>
         <button type="button" id="install-app-btn" class="btn btn-install hidden">Instalar app</button>
-        <span id="last-updated" class="muted">Actualizando…</span>
       </div>
     </header>
 

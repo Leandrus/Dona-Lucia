@@ -69,7 +69,7 @@ try {
                 $newOutageId = (int) $pdo->lastInsertId();
                 $summary['outage_opened'] = true;
 
-                $localStart = $lastHbDt->setTimezone($localTz)->format('d/m/Y H:i');
+                $localStart = format_local_datetime_12h($lastHbDt->setTimezone($localTz));
                 $notifyResults = notify_power_event($pdo, $config, 'down', [
                     'outage_id' => $newOutageId,
                     'last_signal_local' => $localStart,

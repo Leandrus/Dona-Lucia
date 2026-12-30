@@ -142,9 +142,10 @@ try {
         ]);
 
         if (empty($openOutage['notified_up'])) {
-            $localNow = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
-                ->setTimezone(new DateTimeZone($tzName))
-                ->format('d/m/Y H:i');
+            $localNow = format_local_datetime_12h(
+                (new DateTimeImmutable('now', new DateTimeZone('UTC')))
+                    ->setTimezone(new DateTimeZone($tzName))
+            );
             $kindText = $kind === 'micro_outage' ? 'Microcorte' : 'Apagón';
             $notifyUpDetails = [
                 'outage_id' => (int) $openOutage['id'],

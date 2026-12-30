@@ -24,9 +24,10 @@ if ($event !== 'down' && $event !== 'up') {
 }
 
 $tzName = (string) ($config['app']['timezone'] ?? 'UTC');
-$localNow = (new DateTimeImmutable('now', new DateTimeZone('UTC')))
-    ->setTimezone(new DateTimeZone($tzName))
-    ->format('d/m/Y H:i');
+$localNow = format_local_datetime_12h(
+    (new DateTimeImmutable('now', new DateTimeZone('UTC')))
+        ->setTimezone(new DateTimeZone($tzName))
+);
 
 try {
     $pdo = get_db($config);

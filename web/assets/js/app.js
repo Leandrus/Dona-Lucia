@@ -35,7 +35,7 @@
         year: "numeric",
         hour: "2-digit",
         minute: "2-digit",
-        hour12: false
+        hour12: true
       }).format(date);
     } catch (e) {
       return iso;
@@ -223,7 +223,8 @@
     var byHour = (data.charts && data.charts.by_hour) || [];
     var hourLabels = [];
     for (var h = 0; h < 24; h++) {
-      hourLabels.push((h < 10 ? "0" : "") + h);
+      var h12 = h % 12 === 0 ? 12 : h % 12;
+      hourLabels.push(h12 + (h < 12 ? "a" : "p"));
     }
     renderBars("chart-by-hour", hourLabels, byHour, {
       color: "#ef4444",
@@ -304,8 +305,6 @@
       "kpi-uptime",
       kpi30.uptime_pct !== undefined ? Number(kpi30.uptime_pct).toFixed(2) + "%" : "—"
     );
-
-    setText("last-updated", "Actualizado: " + formatDateTime(data.generated_at, tz));
 
     configureNotificationControls(data.notifications || {});
     renderCharts(data);

@@ -242,7 +242,7 @@ function get_public_dashboard_data(PDO $pdo, array $config): array
     // Evaluación de riesgo histórico estimado para la próxima hora
     $nextHourDt = $nowLocal->modify('+1 hour');
     $nextHour = (int) $nextHourDt->format('G');
-    $nextHourLabel = sprintf('%02d:00–%02d:59', $nextHour, $nextHour);
+    $nextHourLabel = format_hour_window_12h($nextHour);
     $denominatorDays = max(1, min(30, $daysObserved));
     $daysHitNextHour = count($hourDaysWithOutage[$nextHour]);
     $riskPct = (int) min(100, round(($daysHitNextHour / $denominatorDays) * 100));

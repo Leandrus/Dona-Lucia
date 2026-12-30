@@ -93,6 +93,27 @@ if (!function_exists('format_duration')) {
     }
 }
 
+if (!function_exists('format_local_datetime_12h')) {
+    function format_local_datetime_12h(DateTimeInterface $dt): string
+    {
+        $meridiem = ((int) $dt->format('G')) < 12 ? 'a. m.' : 'p. m.';
+        return $dt->format('d/m/Y, g:i') . ' ' . $meridiem;
+    }
+}
+
+if (!function_exists('format_hour_window_12h')) {
+    function format_hour_window_12h(int $hour24): string
+    {
+        $h = (($hour24 % 24) + 24) % 24;
+        $meridiem = $h < 12 ? 'a. m.' : 'p. m.';
+        $h12 = $h % 12;
+        if ($h12 === 0) {
+            $h12 = 12;
+        }
+        return sprintf('%d:00–%d:59 %s', $h12, $h12, $meridiem);
+    }
+}
+
 if (!function_exists('load_dona_lucia_env')) {
     /**
      * Busca un archivo `.env` en el directorio raíz del proyecto y hasta 4 niveles padre
