@@ -34,6 +34,68 @@ function compute_observation_days(PDO $pdo, DateTimeImmutable $nowUtc): int
     return (int) floor($diffSeconds / 86400) + 1;
 }
 
+function build_hour_risk(int $hour24, array $hourDaysWithOutage, int $daysObserved, int $minDaysPatterns): array
+{
+    $h = (($hour24 % 24) + 24) % 24;
+    $windowLabel = format_hour_window_12h($h);
+    $denominatorDays = max(1, min(30, $daysObserved));
+    $daysHit = isset($hourDaysWithOutage[$h]) && is_array($hourDaysWithOutage[$h])
+        ? count($hourDaysWithOutage[$h])
+        : 0;
+    $riskPct = (int) min(100, round(($daysHit / $denominatorDays) * 100));
+
+    if ($daysObserved < $minDaysPatterns) {
+        return [
+            'level' => 'collecting',
+            'risk_pct' => null,
+            'window_label' => $windowLabel,
+            'days_observed' => $daysObserved,
+            'min_days_required' => $minDaysPatterns,
+            'label' => 'Recopilando historial',
+            'detail' => sprintf(
+                'Se necesitan al menos %d días de datos para estimar patrones (día %d/%d).',
+                $minDaysPatterns,
+                $daysObserved,
+                $minDaysPatterns
+            ),
+        ];
+    }
+
+    if ($riskPct >= 50) {
+        return [
+            'level' => 'high',
+            'risk_pct' => $riskPct,
+            'window_label' => $windowLabel,
+            'days_observed' => $daysObserved,
+            'min_days_required' => $minDaysPatterns,
+            'label' => 'Riesgo histórico alto',
+            'detail' => sprintf('En %d de los últimos %d días hubo corte cerca de %s', $daysHit, $denominatorDays, $windowLabel),
+        ];
+    }
+
+    if ($riskPct >= 20) {
+        return [
+            'level' => 'medium',
+            'risk_pct' => $riskPct,
+            'window_label' => $windowLabel,
+            'days_observed' => $daysObserved,
+            'min_days_required' => $minDaysPatterns,
+            'label' => 'Riesgo histórico moderado',
+            'detail' => sprintf('En %d de los últimos %d días hubo corte cerca de %s', $daysHit, $denominatorDays, $windowLabel),
+        ];
+    }
+
+    return [
+        'level' => 'low',
+        'risk_pct' => $riskPct,
+        'window_label' => $windowLabel,
+        'days_observed' => $daysObserved,
+        'min_days_required' => $minDaysPatterns,
+        'label' => 'Riesgo histórico bajo',
+        'detail' => sprintf('Pocos o ningún corte registrado cerca de %s en los últimos %d días.', $windowLabel, $denominatorDays),
+    ];
+}
+
 function get_public_dashboard_data(PDO $pdo, array $config): array
 {
     $app = $config['app'] ?? [];
@@ -239,60 +301,16 @@ function get_public_dashboard_data(PDO $pdo, array $config): array
         }
     }
 
-    // Evaluación de riesgo histórico estimado para la próxima hora
-    $nextHourDt = $nowLocal->modify('+1 hour');
-    $nextHour = (int) $nextHourDt->format('G');
-    $nextHourLabel = format_hour_window_12h($nextHour);
-    $denominatorDays = max(1, min(30, $daysObserved));
-    $daysHitNextHour = count($hourDaysWithOutage[$nextHour]);
-    $riskPct = (int) min(100, round(($daysHitNextHour / $denominatorDays) * 100));
+    // Evaluación de riesgo histórico estimado para la hora actual y la próxima hora
+    $currentHour = (int) $nowLocal->format('G');
+    $nextHour = (int) $nowLocal->modify('+1 hour')->format('G');
+    $currentRisk = build_hour_risk($currentHour, $hourDaysWithOutage, $daysObserved, $minDaysPatterns);
+    $nextRisk = build_hour_risk($nextHour, $hourDaysWithOutage, $daysObserved, $minDaysPatterns);
 
-    if ($daysObserved < $minDaysPatterns) {
-        $risk = [
-            'level' => 'collecting',
-            'risk_pct' => null,
-            'window_label' => $nextHourLabel,
-            'days_observed' => $daysObserved,
-            'min_days_required' => $minDaysPatterns,
-            'label' => 'Recopilando historial',
-            'detail' => sprintf(
-                'Se necesitan al menos %d días de datos para estimar patrones (día %d/%d).',
-                $minDaysPatterns,
-                $daysObserved,
-                $minDaysPatterns
-            ),
-        ];
-    } elseif ($riskPct >= 50) {
-        $risk = [
-            'level' => 'high',
-            'risk_pct' => $riskPct,
-            'window_label' => $nextHourLabel,
-            'days_observed' => $daysObserved,
-            'min_days_required' => $minDaysPatterns,
-            'label' => 'Riesgo histórico alto',
-            'detail' => sprintf('En %d de los últimos %d días hubo corte cerca de %s.', $daysHitNextHour, $denominatorDays, $nextHourLabel),
-        ];
-    } elseif ($riskPct >= 20) {
-        $risk = [
-            'level' => 'medium',
-            'risk_pct' => $riskPct,
-            'window_label' => $nextHourLabel,
-            'days_observed' => $daysObserved,
-            'min_days_required' => $minDaysPatterns,
-            'label' => 'Riesgo histórico moderado',
-            'detail' => sprintf('En %d de los últimos %d días hubo corte cerca de %s.', $daysHitNextHour, $denominatorDays, $nextHourLabel),
-        ];
-    } else {
-        $risk = [
-            'level' => 'low',
-            'risk_pct' => $riskPct,
-            'window_label' => $nextHourLabel,
-            'days_observed' => $daysObserved,
-            'min_days_required' => $minDaysPatterns,
-            'label' => 'Riesgo histórico bajo',
-            'detail' => sprintf('Pocos o ningún corte registrado cerca de %s en los últimos %d días.', $nextHourLabel, $denominatorDays),
-        ];
-    }
+    // Mantiene los campos de la próxima hora en el nivel raíz para compatibilidad con watchdog.php
+    $risk = $nextRisk;
+    $risk['current'] = $currentRisk;
+    $risk['next'] = $nextRisk;
 
     // Lista pública de los últimos 50 eventos
     $recentStmt = $pdo->query(

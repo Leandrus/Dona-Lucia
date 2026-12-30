@@ -248,6 +248,33 @@
     });
   }
 
+  function renderRiskSlot(prefix, slotData, hideDetail) {
+    var slot = document.getElementById("risk-" + prefix + "-slot");
+    var data = slotData || {};
+    if (slot) {
+      slot.setAttribute("data-risk", data.level || "collecting");
+    }
+    setText(
+      "risk-" + prefix + "-badge",
+      data.risk_pct !== null && data.risk_pct !== undefined
+        ? data.risk_pct + "% histórico"
+        : "En recolección"
+    );
+    setText("risk-" + prefix + "-window", data.window_label || "—");
+    setText("risk-" + prefix + "-label", data.label || "Recopilando historial");
+
+    var detailEl = document.getElementById("risk-" + prefix + "-detail");
+    if (detailEl) {
+      if (hideDetail || !data.detail) {
+        detailEl.textContent = "";
+        detailEl.classList.add("hidden");
+      } else {
+        detailEl.textContent = data.detail;
+        detailEl.classList.remove("hidden");
+      }
+    }
+  }
+
   function renderDashboard(data) {
     lastData = data;
     var tz = data.timezone || undefined;
@@ -283,17 +310,22 @@
       setText("status-last-signal", "Última señal: ninguna registrada aún");
     }
 
-    var riskCard = document.getElementById("risk-card");
-    if (riskCard) {
-      riskCard.setAttribute("data-risk", risk.level || "collecting");
+    var currentRisk = risk.current || risk;
+    var nextRisk = risk.next || risk;
+    var bothCollecting = (currentRisk.level === "collecting" && nextRisk.level === "collecting");
+
+    renderRiskSlot("current", currentRisk, bothCollecting);
+    renderRiskSlot("next", nextRisk, bothCollecting);
+
+    var noteEl = document.getElementById("risk-collecting-note");
+    if (noteEl) {
+      if (bothCollecting && currentRisk.detail) {
+        noteEl.textContent = currentRisk.detail;
+        noteEl.classList.remove("hidden");
+      } else {
+        noteEl.classList.add("hidden");
+      }
     }
-    setText(
-      "risk-badge",
-      risk.risk_pct !== null && risk.risk_pct !== undefined ? risk.risk_pct + "% histórico" : "En recolección"
-    );
-    setText("risk-window", risk.window_label ? "Ventana " + risk.window_label : "Próxima hora");
-    setText("risk-label", risk.label || "Recopilando historial");
-    setText("risk-detail", risk.detail || "");
 
     setText("kpi-outages", String(kpi30.outages ?? 0));
     setText("kpi-outages-7d", "Últimos 7 días: " + String(kpi7.outages ?? 0));
