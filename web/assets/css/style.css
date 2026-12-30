@@ -271,19 +271,25 @@ body {
 
 .risk-slot-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 10px;
+  flex-wrap: nowrap;
+  gap: 8px 10px;
   margin-bottom: 6px;
 }
 
 .risk-slot-meta {
   display: flex;
   align-items: baseline;
+  flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 2px 8px;
   min-width: 0;
+}
+
+.risk-slot-head .badge {
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .risk-slot-kicker {
