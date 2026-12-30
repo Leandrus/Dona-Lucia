@@ -59,6 +59,46 @@
     banner.classList.remove("hidden");
   }
 
+  function computeNiceScale(rawMax, steps, maxIntervals, defaultTop, defaultStep) {
+    if (!rawMax || rawMax <= 0) {
+      var defStep = defaultStep || 1;
+      var defTop = defaultTop || defStep * 4;
+      return {
+        max: defTop,
+        step: defStep,
+        ticks: Math.max(1, Math.round(defTop / defStep))
+      };
+    }
+
+    var limit = Math.max(2, maxIntervals || 5);
+    var chosen = null;
+    if (steps && steps.length) {
+      for (var i = 0; i < steps.length; i++) {
+        if (Math.ceil((rawMax - 1e-9) / steps[i]) <= limit) {
+          chosen = steps[i];
+          break;
+        }
+      }
+    }
+    if (chosen === null) {
+      chosen = Math.ceil(rawMax / limit);
+    }
+
+    var tickCount = Math.max(1, Math.ceil((rawMax - 1e-9) / chosen));
+    return {
+      max: tickCount * chosen,
+      step: chosen,
+      ticks: tickCount
+    };
+  }
+
+  function formatTickValue(val, useCleanDecimal) {
+    if (useCleanDecimal) {
+      return String(Number(val.toFixed(2)));
+    }
+    return String(Math.round(val));
+  }
+
   function renderBars(canvasId, labels, values, options) {
     var canvas = document.getElementById(canvasId);
     if (!canvas) return;
@@ -78,30 +118,58 @@
     ctx.clearRect(0, 0, width, height);
 
     var isCompact = width < 360;
-    var padLeft = isCompact ? 30 : 36;
+    var rawMax = 0;
+    for (var i = 0; i < values.length; i++) {
+      if (values[i] > rawMax) rawMax = values[i];
+    }
+
+    var fontSize = isCompact ? 10 : 11;
+    ctx.font = fontSize + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
+    var scale;
+    var useCleanDecimal = !!(options && options.decimals);
+    if (options && options.ySteps) {
+      scale = computeNiceScale(
+        rawMax,
+        options.ySteps,
+        options.maxIntervals || (isCompact ? 5 : 6),
+        options.defaultTop,
+        options.defaultStep
+      );
+    } else {
+      var fallbackMax = rawMax > 0 ? rawMax : 1;
+      var fallbackTicks = isCompact ? 3 : 4;
+      scale = {
+        max: fallbackMax,
+        step: fallbackMax / fallbackTicks,
+        ticks: fallbackTicks
+      };
+    }
+
+    var maxVal = scale.max;
+    var ticks = scale.ticks;
+    var tickLabels = [];
+    var maxLabelWidth = 0;
+    for (var tl = 0; tl <= ticks; tl++) {
+      var labelText = formatTickValue(tl * scale.step, useCleanDecimal);
+      tickLabels.push(labelText);
+      var measured = ctx.measureText(labelText).width;
+      if (measured > maxLabelWidth) maxLabelWidth = measured;
+    }
+
+    var padLeft = Math.max(isCompact ? 30 : 36, Math.ceil(maxLabelWidth) + 12);
     var padRight = 8;
     var padTop = 14;
     var padBottom = isCompact ? 26 : 30;
     var chartW = Math.max(10, width - padLeft - padRight);
     var chartH = Math.max(10, height - padTop - padBottom);
 
-    var maxVal = 0;
-    for (var i = 0; i < values.length; i++) {
-      if (values[i] > maxVal) maxVal = values[i];
-    }
-    if (maxVal <= 0) {
-      maxVal = 1;
-    }
-
-    var fontSize = isCompact ? 10 : 11;
     ctx.strokeStyle = "#262c38";
     ctx.lineWidth = 1;
-    ctx.font = fontSize + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     ctx.fillStyle = "#98a2b3";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
 
-    var ticks = isCompact ? 3 : 4;
     for (var t = 0; t <= ticks; t++) {
       var y = padTop + chartH - (chartH * t) / ticks;
       ctx.beginPath();
@@ -109,11 +177,7 @@
       ctx.lineTo(padLeft + chartW, y);
       ctx.stroke();
 
-      var tickVal = (maxVal * t) / ticks;
-      var tickLabel = options && options.decimals
-        ? tickVal.toFixed(tickVal >= 10 ? 0 : 1)
-        : String(Math.round(tickVal));
-      ctx.fillText(tickLabel, padLeft - 6, y);
+      ctx.fillText(tickLabels[t], padLeft - 6, y);
     }
 
     var count = Math.max(1, values.length);
@@ -230,7 +294,11 @@
       color: "#ef4444",
       labelStep: 3,
       compactLabelStep: 4,
-      decimals: false
+      decimals: false,
+      ySteps: [1, 2, 5, 10, 20, 50],
+      maxIntervals: 5,
+      defaultStep: 1,
+      defaultTop: 4
     });
 
     var daily = (data.charts && data.charts.daily_14d) || [];
@@ -238,13 +306,17 @@
     var dailyValues = [];
     for (var i = 0; i < daily.length; i++) {
       dailyLabels.push(daily[i].label || "");
-      dailyValues.push(Number(daily[i].minutes || 0));
+      dailyValues.push(Number(daily[i].minutes || 0) / 60);
     }
     renderBars("chart-daily", dailyLabels, dailyValues, {
       color: "#38bdf8",
       labelStep: 2,
       compactLabelStep: 3,
-      decimals: true
+      decimals: true,
+      ySteps: [0.25, 0.5, 1, 1.5, 2, 3, 4, 6],
+      maxIntervals: 6,
+      defaultStep: 0.5,
+      defaultTop: 2
     });
   }
 

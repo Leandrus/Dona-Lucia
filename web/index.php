@@ -130,11 +130,11 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 
       <article class="card chart-card">
         <div class="card-head">
-          <h2>Minutos sin luz por día</h2>
+          <h2>Horas sin luz por día</h2>
           <span class="muted">Últimos 14 días</span>
         </div>
         <div class="canvas-wrap">
-          <canvas id="chart-daily" aria-label="Gráfico de barras de minutos sin luz por día"></canvas>
+          <canvas id="chart-daily" aria-label="Gráfico de barras de horas sin luz por día"></canvas>
         </div>
       </article>
     </section>
