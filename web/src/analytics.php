@@ -69,7 +69,7 @@ function build_hour_risk(int $hour24, array $hourDaysWithOutage, int $daysObserv
             'days_observed' => $daysObserved,
             'min_days_required' => $minDaysPatterns,
             'label' => 'Riesgo histórico alto',
-            'detail' => sprintf('En %d de los últimos %d días hubo corte cerca de %s', $daysHit, $denominatorDays, $windowLabel),
+            'detail' => sprintf('En %d de los últimos %d días hubo corte cerca de %s.', $daysHit, $denominatorDays, $windowLabel),
         ];
     }
 
@@ -81,7 +81,7 @@ function build_hour_risk(int $hour24, array $hourDaysWithOutage, int $daysObserv
             'days_observed' => $daysObserved,
             'min_days_required' => $minDaysPatterns,
             'label' => 'Riesgo histórico moderado',
-            'detail' => sprintf('En %d de los últimos %d días hubo corte cerca de %s', $daysHit, $denominatorDays, $windowLabel),
+            'detail' => sprintf('En %d de los últimos %d días hubo corte cerca de %s.', $daysHit, $denominatorDays, $windowLabel),
         ];
     }
 

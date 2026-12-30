@@ -105,12 +105,12 @@ if (!function_exists('format_hour_window_12h')) {
     function format_hour_window_12h(int $hour24): string
     {
         $h = (($hour24 % 24) + 24) % 24;
-        $meridiem = $h < 12 ? 'a. m.' : 'p. m.';
+        $meridiem = $h < 12 ? 'am' : 'pm';
         $h12 = $h % 12;
         if ($h12 === 0) {
             $h12 = 12;
         }
-        return sprintf('%d:00–%d:59 %s', $h12, $h12, $meridiem);
+        return sprintf('%02d:00 - %02d:59 %s', $h12, $h12, $meridiem);
     }
 }
 

@@ -67,7 +67,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
           <div class="risk-slot" id="risk-current-slot" data-risk="collecting">
             <div class="risk-slot-head">
               <div class="risk-slot-meta">
-                <span class="risk-slot-kicker">Ahora</span>
+                <span class="risk-slot-kicker">Rango Actual</span>
                 <span class="muted" id="risk-current-window">Hora actual</span>
               </div>
               <span class="badge" id="risk-current-badge">Analizando</span>
@@ -79,7 +79,7 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
           <div class="risk-slot" id="risk-next-slot" data-risk="collecting">
             <div class="risk-slot-head">
               <div class="risk-slot-meta">
-                <span class="risk-slot-kicker">Próxima hora</span>
+                <span class="risk-slot-kicker">Próximo Rango</span>
                 <span class="muted" id="risk-next-window">Siguiente franja</span>
               </div>
               <span class="badge" id="risk-next-badge">Analizando</span>
